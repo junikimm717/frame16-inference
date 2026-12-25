@@ -1,0 +1,27 @@
+# Secrets & local credentials
+framechat/.tunnel-token
+client/agent/auth.json
+client/agent/models-store.json
+.env
+*.pem
+*.key
+
+# Large model weights, upstream checkout, & binary build outputs
+models/
+engine/src/
+engine/vanilla/
+client/node_modules/
+framechat/framechat
+translate/tl
+
+# Runtime logs, telemetry dumps, and local sessions
+*.log
+framechat/telemetry.jsonl
+framechat/telemetry.jsonl.*
+framechat/telemetry-latest.json
+framechat/telemetry-latest.json.tmp
+framechat/turns.jsonl
+framechat/turns.jsonl.*
+client/agent/sessions/
+gpu.lock
+__pycache__/

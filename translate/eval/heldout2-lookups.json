@@ -1,0 +1,10 @@
+[
+ {"text": "선", "to": "en", "senses": [["line"], ["blind date", "matchmak", "arranged"]]},
+ {"text": "쏘다", "to": "en", "senses": [["shoot", "fire"], ["treat", "pay", "buy"], ["sting"]]},
+ {"text": "현타", "to": "en", "senses": [["reality", "disillusion", "sober", "wake-up"]]},
+ {"text": "오지랖", "to": "en", "senses": [["nosy", "meddl", "busybody"]]},
+ {"text": "sick", "to": "ko", "senses": [["아픈", "병"], ["끝내", "쩐다", "멋진", "대박"]]},
+ {"text": "date", "to": "ko", "senses": [["날짜"], ["데이트"], ["대추"]]},
+ {"text": "shade", "to": "ko", "senses": [["그늘"], ["디스", "돌려 까", "비꼬", "깎아내리", "디스하"]]},
+ {"text": "ride or die", "to": "ko", "senses": [["의리", "끝까지", "함께", "찐친"]]}
+]

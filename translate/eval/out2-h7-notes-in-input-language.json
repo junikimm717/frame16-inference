@@ -1,0 +1,813 @@
+[
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "내일 몇 시에 만날까? 나 6시 이후엔 다 괜찮아.",
+  "ref": "What time should we meet tomorrow? Anything after 6 works for me.",
+  "out": "What time should we meet tomorrow? I'm free anytime after 6."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "죄송하지만 이번 주 금요일까지 견적서를 다시 보내주실 수 있을까요?",
+  "ref": "Sorry, but could you resend the quote by this Friday?",
+  "out": "I'm sorry, but could you resend the quotation by this Friday?"
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "이 함수는 입력 배열이 비어 있으면 nil을 반환하고, 그렇지 않으면 첫 번째 원소를 반환합니다.",
+  "ref": "This function returns nil if the input array is empty, and otherwise returns the first element.",
+  "out": "This function returns nil if the input array is empty; otherwise, it returns the first element."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "걔 진짜 눈치가 없어서 분위기 파악을 못 해.",
+  "ref": "He's so clueless that he can't read the room.",
+  "out": "He's so clueless that he can't read the room."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "서울시는 내년부터 심야 버스 노선을 12개에서 20개로 늘릴 계획이라고 밝혔다.",
+  "ref": "The Seoul Metropolitan Government announced that it plans to expand late-night bus routes from 12 to 20 starting next year.",
+  "out": "The Seoul Metropolitan Government announced that it plans to increase the number of late-night bus routes from 12 to 20 starting next year."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "비밀번호가 일치하지 않습니다. 다시 시도해 주세요.",
+  "ref": "The passwords do not match. Please try again.",
+  "out": "Passwords do not match. Please try again."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "어제 먹은 삼겹살 진짜 대박이었어. 다음에 또 가자!",
+  "ref": "The pork belly we had yesterday was amazing. Let's go again next time!",
+  "out": "The pork belly we had yesterday was amazing. Let's go there again sometime!"
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "본 계약은 양 당사자의 서면 합의 없이는 변경될 수 없습니다.",
+  "ref": "This agreement may not be amended without the written consent of both parties.",
+  "out": "This agreement may not be amended without the written consent of both parties."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "요즘 일이 너무 많아서 번아웃 올 것 같아. 주말엔 그냥 푹 쉬려고.",
+  "ref": "I've had so much work lately that I feel like I'm about to burn out. I'm just going to rest up this weekend.",
+  "out": "I have so much work lately that I feel like I'm going to burn out. I'm just going to get some good rest this weekend."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "배송이 예상보다 늦어지고 있어 불편을 드려 대단히 죄송합니다.",
+  "ref": "We sincerely apologize for the inconvenience caused by the delivery taking longer than expected.",
+  "out": "We sincerely apologize for the inconvenience caused by the shipping delay."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "그 영화 결말이 너무 허무해서 좀 실망했어.",
+  "ref": "The ending of that movie was so anticlimactic that I was a bit disappointed.",
+  "out": "I was a bit disappointed because the ending of that movie was so anticlimactic."
+ },
+ {
+  "set": "evalset",
+  "src": "ko",
+  "text": "서버 재시작 후에도 메모리 사용량이 계속 증가한다면 메모리 누수를 의심해 봐야 합니다.",
+  "ref": "If memory usage keeps increasing even after restarting the server, you should suspect a memory leak.",
+  "out": "If memory usage continues to increase even after restarting the server, you should suspect a memory leak."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "What time works for you tomorrow? I'm free after 6.",
+  "ref": "내일 몇 시가 괜찮아요? 저는 6시 이후에 시간 돼요.",
+  "out": "내일 몇 시가 편하세요? 저는 6시 이후에는 괜찮아요."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "Could you please resend the invoice by Friday? The previous one had the wrong address.",
+  "ref": "금요일까지 청구서를 다시 보내주실 수 있을까요? 이전 것에 주소가 잘못되어 있었습니다.",
+  "out": "금요일까지 인보이스를 다시 보내주실 수 있을까요? 지난번 것은 주소가 잘못되어 있었습니다."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "This function returns nil if the input slice is empty.",
+  "ref": "이 함수는 입력 슬라이스가 비어 있으면 nil을 반환합니다.",
+  "out": "입력 슬라이스가 비어 있으면 이 함수는 nil을 반환합니다."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "I'm swamped this week, so let's push the call to Monday.",
+  "ref": "이번 주에 일이 너무 많아서 통화는 월요일로 미루죠.",
+  "out": "이번 주에 일이 너무 몰려서, 통화는 월요일로 미룹시다."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "The company reported a 12% increase in quarterly revenue, beating analysts' expectations.",
+  "ref": "그 회사는 분기 매출이 12% 증가했다고 발표하며 애널리스트들의 예상치를 웃돌았다.",
+  "out": "그 회사는 분기 매출이 12% 증가했다고 발표하며 애널리스트들의 예상치를 상회했습니다."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "Your session has expired. Please sign in again.",
+  "ref": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+  "out": "세션이 만료되었습니다. 다시 로그인해 주세요."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "Thanks so much for having us last night, the food was incredible!",
+  "ref": "어젯밤 초대해 주셔서 정말 감사해요. 음식이 정말 최고였어요!",
+  "out": "어젯밤에 초대해 주셔서 정말 감사해요, 음식도 진짜 최고였어요!"
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "Either party may terminate this agreement with thirty days' written notice.",
+  "ref": "어느 당사자든 30일 전 서면 통지로 본 계약을 해지할 수 있다.",
+  "out": "양 당사자는 30일 전 서면 통지를 통해 본 계약을 해지할 수 있습니다."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "Don't worry about it, it happens to everyone.",
+  "ref": "너무 신경 쓰지 마세요. 누구에게나 일어나는 일이에요.",
+  "out": "걱정 마세요, 누구나 그럴 수 있어요."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "We apologize for the delay and appreciate your patience.",
+  "ref": "지연에 대해 사과드리며 기다려 주셔서 감사합니다.",
+  "out": "지연된 점 사과드리며, 기다려 주셔서 감사합니다."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "That joke went right over his head.",
+  "ref": "그 농담을 그는 전혀 알아듣지 못했다.",
+  "out": "그 농담은 걔가 전혀 못 알아들었어."
+ },
+ {
+  "set": "evalset",
+  "src": "en",
+  "text": "If the build keeps failing, try clearing the cache and running it again.",
+  "ref": "빌드가 계속 실패하면 캐시를 지우고 다시 실행해 보세요.",
+  "out": "빌드가 계속 실패하면 캐시를 삭제하고 다시 실행해 보세요."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "야, 너 진짜 그 얘기 믿어? 말도 안 돼.",
+  "ref": "Hey, do you actually believe that? No way.",
+  "out": "Hey, do you really believe that? That's ridiculous."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "됐어, 됐어. 이제 와서 사과하면 뭐 해.",
+  "ref": "Forget it, forget it. What's the point of apologizing now?",
+  "out": "Forget it, forget it. What's the point of apologizing now?"
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "선배님, 오늘 회식 오시죠?",
+  "ref": "You're coming to the team dinner tonight, right, sunbae?",
+  "out": "Sunbae, you're coming to the team dinner today, right?"
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "어머, 이게 웬일이야! 여기서 다 보네.",
+  "ref": "Oh my gosh, what a surprise! Fancy seeing you here.",
+  "out": "Oh my goodness, what a surprise! I didn't expect to see you here."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "그러니까 내 말은, 우리가 너무 서둘렀다는 거지.",
+  "ref": "What I'm saying is, we rushed things.",
+  "out": "What I'm saying is, we rushed it too much."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "너 때문에 내가 미쳐 진짜.",
+  "ref": "You're seriously driving me crazy.",
+  "out": "You're seriously driving me crazy."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "걱정 마. 내가 알아서 할게.",
+  "ref": "Don't worry. I'll take care of it.",
+  "out": "Don't worry. I'll take care of it."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "아까 그 사람 누구야? 되게 낯익던데.",
+  "ref": "Who was that earlier? He looked really familiar.",
+  "out": "Who was that person earlier? They looked really familiar."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "잘 먹겠습니다!",
+  "ref": "Thank you for the meal!",
+  "out": "Thanks for the food!"
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "헐, 대박. 그게 진짜야?",
+  "ref": "Whoa, no way. Is that for real?",
+  "out": "OMG, no way. Is that for real?"
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "그 사람 말만 번지르르하지 하는 건 하나도 없어.",
+  "ref": "He's all talk and no action.",
+  "out": "He's all talk and no action."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "우리 이제 그만 만나자.",
+  "ref": "Let's stop seeing each other.",
+  "out": "Let's stop seeing each other."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "엄마가 밥은 먹고 다니냐고 물어보래.",
+  "ref": "Mom told me to ask if you've been eating properly.",
+  "out": "Mom says to ask if you're eating well."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "이번만 눈감아 줄게. 다음엔 없어.",
+  "ref": "I'll let it slide this once. There won't be a next time.",
+  "out": "I'll let it slide this time. Don't let it happen again."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "고생 많으셨어요. 푹 쉬세요.",
+  "ref": "You've worked so hard. Get some good rest.",
+  "out": "You did a great job. Get some good rest."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "아 진짜 짜증나, 왜 하필 오늘이야.",
+  "ref": "Ugh, this is so annoying, why today of all days?",
+  "out": "Ugh, this is so annoying. Why does it have to be today of all days?"
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "괜히 물어봤네.",
+  "ref": "I shouldn't have asked.",
+  "out": "I shouldn't have asked."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "그건 네가 상관할 일이 아니야.",
+  "ref": "That's none of your business.",
+  "out": "That's none of your business."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "내일 시험인데 하나도 안 했어. 망했다.",
+  "ref": "The exam's tomorrow and I haven't studied at all. I'm doomed.",
+  "out": "I have an exam tomorrow and I haven't studied at all. I'm screwed."
+ },
+ {
+  "set": "media",
+  "src": "ko",
+  "text": "저기요, 혹시 길 좀 여쭤봐도 될까요?",
+  "ref": "Excuse me, may I ask you for directions?",
+  "out": "Excuse me, could I ask you for directions?"
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Are you kidding me right now?",
+  "ref": "지금 장난해?",
+  "out": "지금 장난해?"
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "I'm not going to lie, that was kind of embarrassing.",
+  "ref": "솔직히 말하면, 그거 좀 창피했어.",
+  "out": "솔직히 말해서, 그거 좀 창피했어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "You had one job.",
+  "ref": "딱 하나만 하면 됐잖아.",
+  "out": "딱 하나만 하면 됐잖아."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Don't get me wrong, I love her, but she drives me nuts.",
+  "ref": "오해하지 마, 걔를 사랑하긴 하는데 진짜 미치게 해.",
+  "out": "오해는 마, 걔를 정말 좋아하긴 하는데 진짜 사람 미치게 해."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "We need to talk.",
+  "ref": "우리 얘기 좀 해.",
+  "out": "우리 얘기 좀 해."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Long story short, we missed the flight.",
+  "ref": "간단히 말하면, 우리 비행기 놓쳤어.",
+  "out": "요약하자면, 우리 비행기 놓쳤어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "I'll believe it when I see it.",
+  "ref": "직접 보기 전엔 못 믿어.",
+  "out": "내 눈으로 직접 보기 전까지는 못 믿겠어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "That's what she said.",
+  "ref": "그건 그녀가 한 말이야.",
+  "out": "그녀가 그렇게 말했어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Sorry, I didn't catch your name.",
+  "ref": "죄송한데, 성함을 못 들었어요.",
+  "out": "죄송하지만, 성함을 잘 못 들었어요."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Can we take a rain check?",
+  "ref": "다음으로 미뤄도 될까요?",
+  "out": "다음에 해도 될까요?"
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "It's not you, it's me.",
+  "ref": "네 탓이 아니야, 내 탓이야.",
+  "out": "네 잘못이 아니라 내 문제야."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "He totally threw me under the bus.",
+  "ref": "걔가 나한테 완전 책임을 떠넘겼어.",
+  "out": "걔가 나를 완전히 배신했어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Keep your voice down, the baby's sleeping.",
+  "ref": "목소리 좀 낮춰, 아기 자고 있어.",
+  "out": "목소리 좀 낮춰, 아기가 자고 있어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "I've been meaning to tell you something.",
+  "ref": "너한테 할 말이 있었어.",
+  "out": "너한테 말하고 싶은 게 있었어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Who do you think you are?",
+  "ref": "네가 뭔데?",
+  "out": "네가 도대체 누구라고 생각하는 거야?"
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Let's call it a day.",
+  "ref": "오늘은 여기까지 하자.",
+  "out": "오늘은 이만 합시다."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "You're overthinking it.",
+  "ref": "너무 깊게 생각하는 거야.",
+  "out": "너무 깊게 생각하고 있어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Thanks for having my back.",
+  "ref": "내 편 들어줘서 고마워.",
+  "out": "내 뒤를 지켜줘서 고마워."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "I'm so done with this.",
+  "ref": "나 이거 진짜 지긋지긋해.",
+  "out": "나 진짜 이제 못 해 먹겠어."
+ },
+ {
+  "set": "media",
+  "src": "en",
+  "text": "Nice try, but no.",
+  "ref": "시도는 좋았는데, 안 돼.",
+  "out": "시도는 좋았지만, 안 돼."
+ },
+ {
+  "set": "lookups",
+  "text": "눈",
+  "to": "en",
+  "senses": [
+   [
+    "eye"
+   ],
+   [
+    "snow"
+   ]
+  ],
+  "out": "eye — 신체 부위\nsnow — 하늘에서 내리는 눈"
+ },
+ {
+  "set": "lookups",
+  "text": "배",
+  "to": "en",
+  "senses": [
+   [
+    "pear"
+   ],
+   [
+    "belly",
+    "stomach"
+   ],
+   [
+    "boat",
+    "ship"
+   ]
+  ],
+  "out": "pear — 과일\nbelly, stomach — 신체 부위\nboat, ship — 탈것\ndouble, times — 배수 (multiplication)"
+ },
+ {
+  "set": "lookups",
+  "text": "차",
+  "to": "en",
+  "senses": [
+   [
+    "car",
+    "vehicle"
+   ],
+   [
+    "tea"
+   ]
+  ],
+  "out": "car — vehicle\ntea — beverage made from leaves\ndifference — distinction or gap"
+ },
+ {
+  "set": "lookups",
+  "text": "말",
+  "to": "en",
+  "senses": [
+   [
+    "horse"
+   ],
+   [
+    "word",
+    "speech",
+    "language"
+   ],
+   [
+    "end of"
+   ]
+  ],
+  "out": "word, speech — 언어적 표현\nhorse — 동물\nride — 말을 타는 행위"
+ },
+ {
+  "set": "lookups",
+  "text": "킹받네",
+  "to": "en",
+  "senses": [
+   [
+    "annoy",
+    "infuriat",
+    "mad",
+    "pissed"
+   ]
+  ],
+  "out": "so annoying — slang: king + yeol-bat-ne (annoying)"
+ },
+ {
+  "set": "lookups",
+  "text": "어쩔티비",
+  "to": "en",
+  "senses": [
+   [
+    "so what",
+    "whatever",
+    "who cares"
+   ]
+  ],
+  "out": "so what? — slang: used to dismiss someone dismissively"
+ },
+ {
+  "set": "lookups",
+  "text": "갑분싸",
+  "to": "en",
+  "senses": [
+   [
+    "awkward",
+    "mood",
+    "vibe"
+   ]
+  ],
+  "out": "awkward silence — slang: sudden mood killer"
+ },
+ {
+  "set": "lookups",
+  "text": "눈치",
+  "to": "en",
+  "senses": [
+   [
+    "read the room",
+    "social cue",
+    "tact",
+    "sense"
+   ]
+  ],
+  "out": "social cues — ability to read the room\nwit — quickness in sensing situations\ntact — sensitivity to others' feelings"
+ },
+ {
+  "set": "lookups",
+  "text": "수고하셨습니다",
+  "to": "en",
+  "senses": [
+   [
+    "hard work",
+    "good job",
+    "well done"
+   ]
+  ],
+  "out": "Good job — used to praise someone's work\nThank you for your hard work — formal/polite way to end a task\nSee you — casual way to say goodbye after work"
+ },
+ {
+  "set": "lookups",
+  "text": "대박",
+  "to": "en",
+  "senses": [
+   [
+    "awesome",
+    "amazing",
+    "incredible",
+    "jackpot"
+   ]
+  ],
+  "out": "awesome — expressing surprise or admiration\njackpot — a huge success or windfall\nunbelievable — expressing shock or disbelief"
+ },
+ {
+  "set": "lookups",
+  "text": "그럼요",
+  "to": "en",
+  "senses": [
+   [
+    "of course",
+    "sure",
+    "certainly"
+   ]
+  ],
+  "out": "Of course — polite agreement\nSure — casual or polite agreement\nCertainly — formal agreement"
+ },
+ {
+  "set": "lookups",
+  "text": "내로남불",
+  "to": "en",
+  "senses": [
+   [
+    "double standard",
+    "hypocri"
+   ]
+  ],
+  "out": "double standard — hypocrisy applied only to others"
+ },
+ {
+  "set": "lookups",
+  "text": "꼰대",
+  "to": "en",
+  "senses": [
+   [
+    "old-fashioned",
+    "condescending",
+    "boomer",
+    "know-it-all",
+    "preachy"
+   ]
+  ],
+  "out": "old fogey — an older person with outdated views\nboomer — slang for someone out of touch"
+ },
+ {
+  "set": "lookups",
+  "text": "쩐다",
+  "to": "en",
+  "senses": [
+   [
+    "awesome",
+    "amazing",
+    "sick",
+    "insane"
+   ]
+  ],
+  "out": "awesome — slang: used for something impressive\ninsane — slang: used for something extreme"
+ },
+ {
+  "set": "lookups",
+  "text": "bank",
+  "to": "ko",
+  "senses": [
+   [
+    "은행"
+   ],
+   [
+    "둑",
+    "강기슭",
+    "강둑",
+    "제방"
+   ]
+  ],
+  "out": "은행 — financial institution\n둑, 강기슭 — land along a river"
+ },
+ {
+  "set": "lookups",
+  "text": "spring",
+  "to": "ko",
+  "senses": [
+   [
+    "봄"
+   ],
+   [
+    "용수철",
+    "스프링"
+   ],
+   [
+    "샘"
+   ]
+  ],
+  "out": "봄 — the season\n용수철 — a coiled metal object\n샘, 원천 — a source of water or something"
+ },
+ {
+  "set": "lookups",
+  "text": "no cap",
+  "to": "ko",
+  "senses": [
+   [
+    "진짜",
+    "거짓말 아니",
+    "정말"
+   ]
+  ],
+  "out": "진짜로 — slang: meaning \"no lie\" or \"for real\""
+ },
+ {
+  "set": "lookups",
+  "text": "low-key",
+  "to": "ko",
+  "senses": [
+   [
+    "은근",
+    "살짝",
+    "조용"
+   ]
+  ],
+  "out": "은근히 — subtly or secretly\n절제된 — restrained or quiet"
+ },
+ {
+  "set": "lookups",
+  "text": "break a leg",
+  "to": "ko",
+  "senses": [
+   [
+    "행운",
+    "잘해",
+    "화이팅",
+    "파이팅"
+   ]
+  ],
+  "out": "행운을 빌어 — idiom used to wish good luck"
+ },
+ {
+  "set": "lookups",
+  "text": "bite the bullet",
+  "to": "ko",
+  "senses": [
+   [
+    "참",
+    "감수",
+    "받아들",
+    "이를 악물"
+   ]
+  ],
+  "out": "어려움을 참고 하다 — to endure a painful situation"
+ },
+ {
+  "set": "lookups",
+  "text": "ghosted",
+  "to": "ko",
+  "senses": [
+   [
+    "잠수",
+    "연락을 끊",
+    "연락 두절",
+    "읽씹"
+   ]
+  ],
+  "out": "잠수 타다 — suddenly cutting off all contact"
+ },
+ {
+  "set": "lookups",
+  "text": "get over it",
+  "to": "ko",
+  "senses": [
+   [
+    "잊",
+    "극복",
+    "그만"
+   ]
+  ],
+  "out": "극복하다 — to overcome a difficulty\n잊어버려 — to stop thinking about something\n훌훌 털어버리다 — to move on from something"
+ },
+ {
+  "set": "lookups",
+  "text": "salty",
+  "to": "ko",
+  "senses": [
+   [
+    "짠"
+   ],
+   [
+    "삐",
+    "기분 상",
+    "언짢",
+    "뒤끝",
+    "짜증"
+   ]
+  ],
+  "out": "짠 — taste of salt\n짜증 난 — slang: annoyed or upset"
+ },
+ {
+  "set": "lookups",
+  "text": "spill the tea",
+  "to": "ko",
+  "senses": [
+   [
+    "썰",
+    "가십",
+    "소문",
+    "털어놓"
+   ]
+  ],
+  "out": "비밀을 털어놓다 — slang: tell the gossip"
+ },
+ {
+  "set": "lookups",
+  "text": "rain check",
+  "to": "ko",
+  "senses": [
+   [
+    "다음",
+    "미루",
+    "나중"
+   ]
+  ],
+  "out": "다음 기회로 미루기 — to postpone a plan or offer"
+ }
+]

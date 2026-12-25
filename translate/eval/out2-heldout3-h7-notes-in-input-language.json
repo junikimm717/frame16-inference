@@ -1,0 +1,242 @@
+[
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "너 요즘 얼굴 보기 힘들다?",
+  "ref": "You're hard to get ahold of these days, huh?",
+  "out": "I haven't seen you around much lately."
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "그 얘기는 귀에 못이 박히도록 들었어.",
+  "ref": "I've heard that a million times.",
+  "out": "I've heard that story a million times."
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "아, 깜짝이야! 사람 놀라게 하지 마.",
+  "ref": "Oh, you scared me! Don't sneak up on me like that.",
+  "out": "Ah, you scared me! Don't sneak up on me like that."
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "누구 맘대로?",
+  "ref": "Says who?",
+  "out": "Who says you can do that?"
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "그래서 결론이 뭔데?",
+  "ref": "So what's the bottom line?",
+  "out": "So, what's the bottom line?"
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "걔 요즘 잘나가더라.",
+  "ref": "He's doing really well these days.",
+  "out": "He's doing really well these days."
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "제가 한턱낼게요.",
+  "ref": "I'll treat you.",
+  "out": "It's on me."
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "너 술 좀 작작 마셔.",
+  "ref": "Go easy on the drinking.",
+  "out": "Stop drinking so much."
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "그 사람 뒤끝 장난 아니야.",
+  "ref": "He really holds a grudge.",
+  "out": "He really holds a grudge."
+ },
+ {
+  "set": "heldout3",
+  "src": "ko",
+  "text": "밥 한번 먹자.",
+  "ref": "Let's grab a meal sometime.",
+  "out": "Let's grab a meal sometime."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "Knock it off!",
+  "ref": "그만해!",
+  "out": "그만 좀 해!"
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "You're in over your head.",
+  "ref": "너 감당 못 할 일에 뛰어들었어.",
+  "out": "너 지금 감당 못 할 일을 하고 있어."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "Long time no see! You look great.",
+  "ref": "오랜만이야! 좋아 보인다.",
+  "out": "오랜만이에요! 보기 좋네요."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "I didn't see that coming.",
+  "ref": "그건 예상 못 했어.",
+  "out": "전혀 예상 못 했어."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "She's got a lot on her plate right now.",
+  "ref": "걔 지금 할 일이 산더미야.",
+  "out": "걔 지금 할 일이 산더미야."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "Don't beat yourself up about it.",
+  "ref": "너무 자책하지 마.",
+  "out": "너무 자책하지 마."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "He bailed on us last minute.",
+  "ref": "걔 막판에 우리 바람맞혔어.",
+  "out": "걔가 마지막 순간에 갑자기 바람 맞혔어."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "We're on the same page, right?",
+  "ref": "우리 생각 같은 거 맞지?",
+  "out": "우리 같은 생각인 거지, 그치?"
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "I'm sorry for your loss.",
+  "ref": "삼가 고인의 명복을 빕니다.",
+  "out": "삼가 고인의 명복을 빕니다."
+ },
+ {
+  "set": "heldout3",
+  "src": "en",
+  "text": "Pardon me, sir, you dropped your wallet.",
+  "ref": "저기요, 지갑 떨어뜨리셨어요.",
+  "out": "저기요, 지갑 떨어뜨리셨어요."
+ },
+ {
+  "set": "lookups",
+  "text": "밥",
+  "to": "en",
+  "senses": [
+   [
+    "rice"
+   ],
+   [
+    "meal",
+    "food"
+   ]
+  ],
+  "out": "rice — cooked rice\nmeal — food or eating a meal"
+ },
+ {
+  "set": "lookups",
+  "text": "존버",
+  "to": "en",
+  "senses": [
+   [
+    "hang in",
+    "hold on",
+    "endure",
+    "tough it out",
+    "stick it out",
+    "hodl",
+    "hold"
+   ]
+  ],
+  "out": "hold on for dear life — slang: holding on despite difficulties\nHODL — slang: holding cryptocurrency/stocks"
+ },
+ {
+  "set": "lookups",
+  "text": "꿀잼",
+  "to": "en",
+  "senses": [
+   [
+    "fun",
+    "entertaining",
+    "hilarious"
+   ]
+  ],
+  "out": "so much fun — slang: very interesting or funny"
+ },
+ {
+  "set": "lookups",
+  "text": "cap",
+  "to": "ko",
+  "senses": [
+   [
+    "모자"
+   ],
+   [
+    "뚜껑"
+   ],
+   [
+    "거짓말",
+    "뻥"
+   ],
+   [
+    "상한"
+   ]
+  ],
+  "out": "모자 — headwear\n뚜껑 — lid or cover\n한도, 상한선 — limit or ceiling\n거짓말 — slang: to lie"
+ },
+ {
+  "set": "lookups",
+  "text": "match",
+  "to": "ko",
+  "senses": [
+   [
+    "성냥"
+   ],
+   [
+    "경기",
+    "시합"
+   ],
+   [
+    "어울",
+    "맞"
+   ]
+  ],
+  "out": "경기, 시합 — sports competition\n성냥 — small stick for fire\n어울리는 짝 — something that goes well together\n매치하다 — to pair or coordinate"
+ },
+ {
+  "set": "lookups",
+  "text": "throw shade",
+  "to": "ko",
+  "senses": [
+   [
+    "디스",
+    "비꼬",
+    "돌려",
+    "깎아내리",
+    "까"
+   ]
+  ],
+  "out": "은근히 비꼬다 — to criticize someone indirectly"
+ }
+]

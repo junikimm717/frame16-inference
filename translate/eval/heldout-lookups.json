@@ -1,0 +1,12 @@
+[
+ {"text": "다리", "to": "en", "senses": [["leg"], ["bridge"]]},
+ {"text": "얼죽아", "to": "en", "senses": [["iced", "ice"]]},
+ {"text": "썸", "to": "en", "senses": [["something", "flirt", "talking stage", "situationship", "crush"]]},
+ {"text": "눈치 없다", "to": "en", "senses": [["clueless", "oblivious", "tactless", "read the room"]]},
+ {"text": "사이다", "to": "en", "senses": [["soda", "sprite", "cider"], ["satisf", "refresh", "relie", "cathar"]]},
+ {"text": "lit", "to": "ko", "senses": [["불", "켜"], ["최고", "끝내", "신나", "쩐다", "대박"]]},
+ {"text": "hang out", "to": "ko", "senses": [["놀", "어울"]]},
+ {"text": "cringe", "to": "ko", "senses": [["오글", "민망", "손발"]]},
+ {"text": "pull someone's leg", "to": "ko", "senses": [["놀리", "장난", "농담"]]},
+ {"text": "fire", "to": "ko", "senses": [["불", "화재"], ["해고"], ["발사", "쏘"]]}
+]

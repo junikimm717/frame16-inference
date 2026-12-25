@@ -1,0 +1,362 @@
+[
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "야, 너 오늘 왜 이렇게 꽁해 있어?",
+  "ref": "Hey, why are you sulking so much today?",
+  "out": "Hey, why are you being so sulky today?"
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "그 정도면 선녀지.",
+  "ref": "That's nothing, you got off easy.",
+  "out": "That's a godsend."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "너 지금 나 간 보는 거야?",
+  "ref": "Are you testing the waters with me right now?",
+  "out": "Are you testing the waters with me right now?"
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "아 몰라, 배째.",
+  "ref": "I don't care, do whatever you want.",
+  "out": "I don't care, do whatever you want."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "말이 나왔으니까 말인데, 너 요즘 좀 이상해.",
+  "ref": "Since we're on the subject, you've been acting kind of weird lately.",
+  "out": "Speaking of which, you've been acting a bit strange lately."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "그 사람 완전 내 스타일이야.",
+  "ref": "He's totally my type.",
+  "out": "He is totally my type."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "이따 연락할게. 먼저 들어가.",
+  "ref": "I'll call you later. Go on ahead.",
+  "out": "I'll contact you later. You go on ahead."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "누가 보면 네가 사장인 줄 알겠다.",
+  "ref": "Anyone would think you were the boss.",
+  "out": "Anyone would think you're the boss."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "눈에 넣어도 안 아플 내 새끼.",
+  "ref": "My precious baby, the apple of my eye.",
+  "out": "My precious little one, I love them more than life itself."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "어휴, 내가 못 살아 정말.",
+  "ref": "Ugh, you're impossible, honestly.",
+  "out": "Good grief, you're driving me crazy."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "그건 그렇고, 밥은 먹었어?",
+  "ref": "Anyway, have you eaten?",
+  "out": "By the way, have you eaten?"
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "입이 열 개라도 할 말이 없습니다.",
+  "ref": "I have no excuse at all.",
+  "out": "I have no excuse whatsoever."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "벌써 짐 다 쌌어? 손 빠르네.",
+  "ref": "You already packed everything? That was quick.",
+  "out": "You've already packed everything? You're fast."
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "오늘따라 왜 이렇게 예뻐 보이지?",
+  "ref": "Why do you look so pretty today of all days?",
+  "out": "Why do you look so beautiful today?"
+ },
+ {
+  "set": "heldout",
+  "src": "ko",
+  "text": "어디서 감히 말대꾸야!",
+  "ref": "How dare you talk back to me!",
+  "out": "How dare you talk back to me!"
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "Dude, you're totally overreacting.",
+  "ref": "야, 너 완전 오버하는 거야.",
+  "out": "야, 너 진짜 너무 과하게 반응한다."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "I'm not buying it.",
+  "ref": "난 안 믿어.",
+  "out": "안 믿어."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "Cut it out, both of you.",
+  "ref": "둘 다 그만해.",
+  "out": "둘 다 그만 좀 해."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "She's way out of your league.",
+  "ref": "그 여자는 너한테 과분해.",
+  "out": "그 여자는 너한테 과분해."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "Let's just play it by ear.",
+  "ref": "그냥 상황 봐서 하자.",
+  "out": "그냥 상황 봐서 정하자."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "I'm all ears.",
+  "ref": "얘기해 봐, 듣고 있어.",
+  "out": "말씀하세요, 경청하고 있어요."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "You can't have your cake and eat it too.",
+  "ref": "둘 다 가질 수는 없어.",
+  "out": "두 마리 토끼를 다 잡을 수는 없어."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "Way to go, man!",
+  "ref": "잘했어, 짱이다!",
+  "out": "잘했어, 친구!"
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "That ship has sailed.",
+  "ref": "이미 늦었어.",
+  "out": "이미 버스는 떠났어."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "My bad, I totally spaced.",
+  "ref": "미안, 완전 깜빡했어.",
+  "out": "미안, 내가 완전히 깜빡했어."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "He's been acting sketchy all week.",
+  "ref": "걔 일주일 내내 좀 수상하게 굴었어.",
+  "out": "걔 일주일 내내 수상하게 행동해."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "Spit it out already.",
+  "ref": "빨리 말해 봐.",
+  "out": "얼른 말해 봐."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "Don't hold your breath.",
+  "ref": "너무 기대하지 마.",
+  "out": "너무 기대하지 마."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "I owe you one.",
+  "ref": "신세 졌어.",
+  "out": "신세 한번 졌네."
+ },
+ {
+  "set": "heldout",
+  "src": "en",
+  "text": "Excuse me, ma'am, is this seat taken?",
+  "ref": "저기요, 이 자리 비어 있나요?",
+  "out": "저기요, 실례지만 이 자리에 사람 있나요?"
+ },
+ {
+  "set": "lookups",
+  "text": "다리",
+  "to": "en",
+  "senses": [
+   [
+    "leg"
+   ],
+   [
+    "bridge"
+   ]
+  ],
+  "out": "leg — human or animal limb\nbridge — structure over water or roads"
+ },
+ {
+  "set": "lookups",
+  "text": "얼죽아",
+  "to": "en",
+  "senses": [
+   [
+    "iced",
+    "ice"
+   ]
+  ],
+  "out": "Iced Americano lover — slang: \"even if I freeze to death, iced coffee\""
+ },
+ {
+  "set": "lookups",
+  "text": "썸",
+  "to": "en",
+  "senses": [
+   [
+    "something",
+    "flirt",
+    "talking stage",
+    "situationship",
+    "crush"
+   ]
+  ],
+  "out": "flirting — romantic tension before dating\nsomething going on — vague romantic interest"
+ },
+ {
+  "set": "lookups",
+  "text": "눈치 없다",
+  "to": "en",
+  "senses": [
+   [
+    "clueless",
+    "oblivious",
+    "tactless",
+    "read the room"
+   ]
+  ],
+  "out": "clueless — lacking social awareness\noblivious — not picking up on cues\ntactless — saying or doing inappropriate things"
+ },
+ {
+  "set": "lookups",
+  "text": "사이다",
+  "to": "en",
+  "senses": [
+   [
+    "soda",
+    "sprite",
+    "cider"
+   ],
+   [
+    "satisf",
+    "refresh",
+    "relie",
+    "cathar"
+   ]
+  ],
+  "out": "cider — carbonated soft drink\nrefreshing — satisfyingly direct or cool response"
+ },
+ {
+  "set": "lookups",
+  "text": "lit",
+  "to": "ko",
+  "senses": [
+   [
+    "불",
+    "켜"
+   ],
+   [
+    "최고",
+    "끝내",
+    "신나",
+    "쩐다",
+    "대박"
+   ]
+  ],
+  "out": "대박 — 아주 멋지거나 흥미로운 상황 (slang)\n불이 붙은 — 불이 켜지거나 타오르는 상태"
+ },
+ {
+  "set": "lookups",
+  "text": "hang out",
+  "to": "ko",
+  "senses": [
+   [
+    "놀",
+    "어울"
+   ]
+  ],
+  "out": "놀다 — 특별한 목적 없이 시간을 보내다\n어울리다 — 친구들과 함께 시간을 보내다"
+ },
+ {
+  "set": "lookups",
+  "text": "cringe",
+  "to": "ko",
+  "senses": [
+   [
+    "오글",
+    "민망",
+    "손발"
+   ]
+  ],
+  "out": "오글거리다 — 민망하거나 쑥스러울 때\n갑분싸 — 분위기가 싸해질 때 (slang)\n몸서리치다 — 혐오감이나 공포를 느낄 때"
+ },
+ {
+  "set": "lookups",
+  "text": "pull someone's leg",
+  "to": "ko",
+  "senses": [
+   [
+    "놀리",
+    "장난",
+    "농담"
+   ]
+  ],
+  "out": "농담하다 — 상대방을 놀리거나 속이다"
+ },
+ {
+  "set": "lookups",
+  "text": "fire",
+  "to": "ko",
+  "senses": [
+   [
+    "불",
+    "화재"
+   ],
+   [
+    "해고"
+   ],
+   [
+    "발사",
+    "쏘"
+   ]
+  ],
+  "out": "불 — 타오르는 불꽃\n불을 지르다 — 화를 내다 (slang)\n쏘다 — 총을 쏘다 (slang)"
+ }
+]

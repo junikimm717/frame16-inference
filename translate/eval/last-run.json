@@ -1,0 +1,242 @@
+[
+ {
+  "src": "ko",
+  "text": "내일 몇 시에 만날까? 나 6시 이후엔 다 괜찮아.",
+  "ref": "What time should we meet tomorrow? Anything after 6 works for me.",
+  "out": "What time shall we meet tomorrow? I'm free anytime after 6.",
+  "ttft": 0.215,
+  "total": 0.412,
+  "retry": false,
+  "chrf": 50.67727904011182
+ },
+ {
+  "src": "ko",
+  "text": "죄송하지만 이번 주 금요일까지 견적서를 다시 보내주실 수 있을까요?",
+  "ref": "Sorry, but could you resend the quote by this Friday?",
+  "out": "I'm sorry to bother you, but could you resend the quote by this Friday?",
+  "ttft": 0.345,
+  "total": 0.568,
+  "retry": false,
+  "chrf": 86.0090600350987
+ },
+ {
+  "src": "ko",
+  "text": "이 함수는 입력 배열이 비어 있으면 nil을 반환하고, 그렇지 않으면 첫 번째 원소를 반환합니다.",
+  "ref": "This function returns nil if the input array is empty, and otherwise returns the first element.",
+  "out": "This function returns nil if the input array is empty, and otherwise returns the first element.",
+  "ttft": 0.385,
+  "total": 0.594,
+  "retry": false,
+  "chrf": 100.0
+ },
+ {
+  "src": "ko",
+  "text": "걔 진짜 눈치가 없어서 분위기 파악을 못 해.",
+  "ref": "He's so clueless that he can't read the room.",
+  "out": "That guy has no social awareness. He never knows how to read the room.",
+  "ttft": 0.187,
+  "total": 0.374,
+  "retry": false,
+  "chrf": 36.85770416930672
+ },
+ {
+  "src": "ko",
+  "text": "서울시는 내년부터 심야 버스 노선을 12개에서 20개로 늘릴 계획이라고 밝혔다.",
+  "ref": "The Seoul Metropolitan Government announced that it plans to expand late-night bus routes from 12 to 20 starting next year.",
+  "out": "Seoul City announced that it plans to increase the number of late-night bus routes from 12 to 20 starting next year.",
+  "ttft": 0.377,
+  "total": 0.677,
+  "retry": false,
+  "chrf": 68.92463891156353
+ },
+ {
+  "src": "ko",
+  "text": "비밀번호가 일치하지 않습니다. 다시 시도해 주세요.",
+  "ref": "The passwords do not match. Please try again.",
+  "out": "The passwords do not match. Please try again.",
+  "ttft": 0.182,
+  "total": 0.317,
+  "retry": false,
+  "chrf": 100.0
+ },
+ {
+  "src": "ko",
+  "text": "어제 먹은 삼겹살 진짜 대박이었어. 다음에 또 가자!",
+  "ref": "The pork belly we had yesterday was amazing. Let's go again next time!",
+  "out": "The samgyeopsal we had yesterday was seriously amazing. Let's go again sometime!",
+  "ttft": 0.358,
+  "total": 0.571,
+  "retry": false,
+  "chrf": 64.32583288994094
+ },
+ {
+  "src": "ko",
+  "text": "본 계약은 양 당사자의 서면 합의 없이는 변경될 수 없습니다.",
+  "ref": "This agreement may not be amended without the written consent of both parties.",
+  "out": "This Agreement may not be modified without the written consent of both parties.",
+  "ttft": 0.201,
+  "total": 0.401,
+  "retry": false,
+  "chrf": 83.03684746899836
+ },
+ {
+  "src": "ko",
+  "text": "요즘 일이 너무 많아서 번아웃 올 것 같아. 주말엔 그냥 푹 쉬려고.",
+  "ref": "I've had so much work lately that I feel like I'm about to burn out. I'm just going to rest up this weekend.",
+  "out": "I've been so busy lately that I think I'm about to burn out. I'm just gonna rest up on the weekend.",
+  "ttft": 0.322,
+  "total": 0.584,
+  "retry": false,
+  "chrf": 57.350675199036004
+ },
+ {
+  "src": "ko",
+  "text": "배송이 예상보다 늦어지고 있어 불편을 드려 대단히 죄송합니다.",
+  "ref": "We sincerely apologize for the inconvenience caused by the delivery taking longer than expected.",
+  "out": "We sincerely apologize for the inconvenience caused by the shipping delay.",
+  "ttft": 0.2,
+  "total": 0.352,
+  "retry": false,
+  "chrf": 65.72064175154149
+ },
+ {
+  "src": "ko",
+  "text": "그 영화 결말이 너무 허무해서 좀 실망했어.",
+  "ref": "The ending of that movie was so anticlimactic that I was a bit disappointed.",
+  "out": "The ending of that movie was so anticlimactic that I was a little disappointed.",
+  "ttft": 0.179,
+  "total": 0.355,
+  "retry": false,
+  "chrf": 90.72069902744349
+ },
+ {
+  "src": "ko",
+  "text": "서버 재시작 후에도 메모리 사용량이 계속 증가한다면 메모리 누수를 의심해 봐야 합니다.",
+  "ref": "If memory usage keeps increasing even after restarting the server, you should suspect a memory leak.",
+  "out": "If memory usage keeps increasing even after restarting the server, it's worth suspecting a memory leak.",
+  "ttft": 0.379,
+  "total": 0.632,
+  "retry": false,
+  "chrf": 82.922965378697
+ },
+ {
+  "src": "en",
+  "text": "What time works for you tomorrow? I'm free after 6.",
+  "ref": "내일 몇 시가 괜찮아요? 저는 6시 이후에 시간 돼요.",
+  "out": "내일 몇 시가 편해요? 저는 6시 이후에 가능해요.",
+  "ttft": 0.191,
+  "total": 0.416,
+  "retry": false,
+  "chrf": 47.7451663345512
+ },
+ {
+  "src": "en",
+  "text": "Could you please resend the invoice by Friday? The previous one had the wrong address.",
+  "ref": "금요일까지 청구서를 다시 보내주실 수 있을까요? 이전 것에 주소가 잘못되어 있었습니다.",
+  "out": "금요일까지 인보이스를 다시 보내 주시겠어요? 이전 건에 주소가 잘못 적혀 있었어요.",
+  "ttft": 0.193,
+  "total": 0.517,
+  "retry": false,
+  "chrf": 33.20236514236479
+ },
+ {
+  "src": "en",
+  "text": "This function returns nil if the input slice is empty.",
+  "ref": "이 함수는 입력 슬라이스가 비어 있으면 nil을 반환합니다.",
+  "out": "이 함수는 입력 슬라이스가 비어 있으면 nil을 반환합니다.",
+  "ttft": 0.202,
+  "total": 0.368,
+  "retry": false,
+  "chrf": 100.0
+ },
+ {
+  "src": "en",
+  "text": "I'm swamped this week, so let's push the call to Monday.",
+  "ref": "이번 주에 일이 너무 많아서 통화는 월요일로 미루죠.",
+  "out": "# 번역\n\n이 주에 일이 너무 많아서 통화를 월요일로 미루자.",
+  "ttft": 0.263,
+  "total": 0.512,
+  "retry": false,
+  "chrf": 60.299014584926084
+ },
+ {
+  "src": "en",
+  "text": "The company reported a 12% increase in quarterly revenue, beating analysts' expectations.",
+  "ref": "그 회사는 분기 매출이 12% 증가했다고 발표하며 애널리스트들의 예상치를 웃돌았다.",
+  "out": "해당 회사는 분기 매출이 12% 증가했다고 발표했으며, 분석가들의 예상치를 상회했습니다.",
+  "ttft": 0.249,
+  "total": 0.604,
+  "retry": false,
+  "chrf": 55.56960648893532
+ },
+ {
+  "src": "en",
+  "text": "Your session has expired. Please sign in again.",
+  "ref": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+  "out": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+  "ttft": 0.177,
+  "total": 0.333,
+  "retry": false,
+  "chrf": 100.0
+ },
+ {
+  "src": "en",
+  "text": "Thanks so much for having us last night, the food was incredible!",
+  "ref": "어젯밤 초대해 주셔서 정말 감사해요. 음식이 정말 최고였어요!",
+  "out": "어제 밤 우리 재밌게 놀아줘서 고마워! 음식 진짜 최고였어!",
+  "ttft": 0.175,
+  "total": 0.443,
+  "retry": false,
+  "chrf": 10.931074310230388
+ },
+ {
+  "src": "en",
+  "text": "Either party may terminate this agreement with thirty days' written notice.",
+  "ref": "어느 당사자든 30일 전 서면 통지로 본 계약을 해지할 수 있다.",
+  "out": "이 합의는 양 당사자 중 어느 쪽이든 30일 전 서면 통지를 통해 해지할 수 있다.",
+  "ttft": 0.187,
+  "total": 0.529,
+  "retry": false,
+  "chrf": 49.42023166163148
+ },
+ {
+  "src": "en",
+  "text": "Don't worry about it, it happens to everyone.",
+  "ref": "너무 신경 쓰지 마세요. 누구에게나 일어나는 일이에요.",
+  "out": "그거 걱정 마세요, 누구에게나 일어나는 일이잖아요.",
+  "ttft": 0.164,
+  "total": 0.377,
+  "retry": false,
+  "chrf": 45.974432529719394
+ },
+ {
+  "src": "en",
+  "text": "We apologize for the delay and appreciate your patience.",
+  "ref": "지연에 대해 사과드리며 기다려 주셔서 감사합니다.",
+  "out": "지연에 대해 사과드리며, 기다려 주셔서 감사합니다.",
+  "ttft": 0.173,
+  "total": 0.323,
+  "retry": false,
+  "chrf": 85.42883627590109
+ },
+ {
+  "src": "en",
+  "text": "That joke went right over his head.",
+  "ref": "그 농담을 그는 전혀 알아듣지 못했다.",
+  "out": "그 농담은 그냥 스쳐 지나갔어요.",
+  "ttft": 0.178,
+  "total": 0.345,
+  "retry": false,
+  "chrf": 9.918925963728427
+ },
+ {
+  "src": "en",
+  "text": "If the build keeps failing, try clearing the cache and running it again.",
+  "ref": "빌드가 계속 실패하면 캐시를 지우고 다시 실행해 보세요.",
+  "out": "빌드가 계속 실패하면 캐시를 지우고 다시 실행해 보세요.",
+  "ttft": 0.199,
+  "total": 0.44,
+  "retry": false,
+  "chrf": 100.0
+ }
+]

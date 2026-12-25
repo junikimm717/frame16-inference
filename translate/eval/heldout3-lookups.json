@@ -1,0 +1,8 @@
+[
+ {"text": "밥", "to": "en", "senses": [["rice"], ["meal", "food"]]},
+ {"text": "존버", "to": "en", "senses": [["hang in", "hold on", "endure", "tough it out", "stick it out", "hodl", "hold"]]},
+ {"text": "꿀잼", "to": "en", "senses": [["fun", "entertaining", "hilarious"]]},
+ {"text": "cap", "to": "ko", "senses": [["모자"], ["뚜껑"], ["거짓말", "뻥"], ["상한"]]},
+ {"text": "match", "to": "ko", "senses": [["성냥"], ["경기", "시합"], ["어울", "맞"]]},
+ {"text": "throw shade", "to": "ko", "senses": [["디스", "비꼬", "돌려", "깎아내리", "까"]]}
+]

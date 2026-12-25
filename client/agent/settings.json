@@ -1,0 +1,30 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "local-qwen4",
+  "defaultModel": "Qwen4-35B-A3B-Uncensored",
+  "defaultThinkingLevel": "high",
+  "enabledModels": [
+    "local-qwen4/Qwen4-35B-A3B-Uncensored"
+  ],
+  "defaultTools": [
+    "read",
+    "bash",
+    "edit",
+    "write",
+    "grep",
+    "find",
+    "ls"
+  ],
+  "compaction": {
+    "enabled": true,
+    "reserveTokens": 12288,
+    "keepRecentTokens": 24576
+  },
+  "extensions": [
+    "-builtin:llama.cpp"
+  ],
+  "defaultProjectTrust": "always",
+  "quietStartup": "header",
+  "httpIdleTimeoutMs": 300000,
+  "lastChangelogVersion": "1.11.0"
+}

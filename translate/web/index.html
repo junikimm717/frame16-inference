@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-visual">
+<meta name="color-scheme" content="dark light">
+<title>tl</title>
+<script>fetch('/api/warm',{method:'POST'}).catch(()=>{})</script>
+<style>
+:root{--bg:#0a0c11;--panel:#10131acc;--solid:#10131a;--fg:#e6e9ef;--mut:#7d8597;--ln:#262b36;--acc:#7aa2ff;--acc2:#3ddbb4;--err:#ff6b6b;--g:rgba(255,255,255,.035)}
+@media(prefers-color-scheme:light){:root{--bg:#eef0f4;--panel:#ffffffe6;--solid:#fff;--fg:#14161b;--mut:#6a7080;--ln:#cfd3dc;--acc:#2f5fe0;--acc2:#0a9b7a;--err:#c62828;--g:rgba(0,0,0,.045)}}
+*{box-sizing:border-box;border-radius:0;margin:0}
+html,body{height:100%}
+body{font:14px/1.55 ui-monospace,"JetBrains Mono","Cascadia Code",Menlo,Consolas,"DejaVu Sans Mono",monospace;color:var(--fg);display:flex;flex-direction:column;
+background:radial-gradient(60% 55% at 12% 8%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),radial-gradient(50% 50% at 92% 95%,color-mix(in srgb,var(--acc2) 14%,transparent),transparent 70%),conic-gradient(from 200deg at 60% 40%,var(--bg),color-mix(in srgb,var(--bg) 88%,var(--acc)),var(--bg));background-attachment:fixed}
+/* fine grid overlay, fades toward the edges */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--g) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--g) 1px,transparent 1px) 0 0/24px 24px;-webkit-mask:radial-gradient(ellipse at center,#000 40%,transparent 100%);mask:radial-gradient(ellipse at center,#000 40%,transparent 100%)}
+header,footer{display:flex;align-items:center;gap:8px;padding:8px 14px}
+header{border-bottom:1px solid var(--ln);background:var(--panel)}
+h1{font-size:15px;font-weight:700;letter-spacing:.05em;color:var(--acc)}
+h1::after{content:"_";color:var(--acc2)}
+button{white-space:nowrap}
+#langs{position:relative;display:flex;gap:4px}
+#langs>button{height:30px;font-size:13px}
+#from,#to{min-width:88px}#from::after,#to::after{content:" ▾";color:var(--mut)}
+#swap{width:34px;color:var(--acc)}
+#menu{position:absolute;top:calc(100% + 4px);z-index:5;display:flex;flex-direction:column;min-width:150px;background:var(--solid);border:1px solid var(--acc);box-shadow:0 8px 24px #0006}
+#menu[hidden]{display:none}
+#menu button{height:44px;border:0;border-bottom:1px solid var(--ln);text-align:left;font-size:15px;padding:0 12px}
+#menu button:last-child{border-bottom:0}
+#menu button[aria-checked=true]{color:var(--acc)}#menu button[aria-checked=true]::after{content:" ✓"}
+.sp{flex:1}
+button{font:inherit;font-size:12px;color:var(--fg);background:var(--solid);border:1px solid var(--ln);padding:2px 8px;min-width:26px;height:26px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,textarea:focus-visible{outline:1px solid var(--acc);outline-offset:-1px}
+button.dim{opacity:.4}
+button.auto{color:var(--mut)}
+button b{font-weight:400;color:var(--mut)}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;min-height:0}
+section{display:flex;flex-direction:column;border:1px solid var(--ln);background:var(--panel);min-height:0}
+section>div:first-child{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;border-bottom:1px solid var(--ln);color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.1em;min-height:32px}
+textarea,#out{flex:1;font:inherit;font-size:16px;color:var(--fg);padding:12px 14px;overflow:auto;white-space:pre-wrap;word-wrap:break-word}
+textarea{background:none;border:0;resize:none;outline:0}
+#out.stale,#out.stale *{color:var(--mut)}
+/* a looked-up word: one row per meaning. Everything is appended to the right, so nothing moves while it streams in */
+#senses:empty{display:none}
+#senses>div{padding:5px 0;border-bottom:1px solid var(--ln);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#senses>div:first-child{padding-top:0}#senses>div:last-child{border-bottom:0}
+#senses b{font-size:18px;font-weight:700}
+#senses .tag{font-style:normal;font-size:11px;color:var(--mut);border:1px solid var(--ln);padding:1px 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+#senses .reg{color:var(--acc2);border-color:currentColor}
+#senses span{margin-left:8px;font-size:14px;color:color-mix(in srgb,var(--fg) 78%,transparent)}
+#senses .tag:empty,#senses span:empty{display:none}
+#caret{display:none;width:.55em;height:1.1em;vertical-align:text-bottom;background:var(--acc2);animation:b 1s steps(1) infinite}
+#out.busy #caret{display:inline-block}
+@keyframes b{50%{opacity:0}}
+footer{border-top:1px solid var(--ln);background:var(--panel);color:var(--mut);font-size:12px;min-height:34px}
+#stat.err{color:var(--err)}
+kbd{font:inherit;border:1px solid var(--ln);padding:0 4px}
+/* options: top right on a wide screen */
+#opts{display:flex;gap:8px;position:absolute;top:8px;right:14px}
+/* phones: the on-screen keyboard slides over the page and nothing moves or resizes (the height is in svh, which
+   neither the keyboard nor the browser's toolbars change). What you type and the start of the translation sit above
+   it; the options and the status line are at the bottom, behind it. */
+@media(max-width:720px){html,body{height:100svh;overflow:hidden}
+main{display:flex;flex-direction:column;gap:8px;padding:8px}main section:first-child{flex:0 0 148px}main section:last-child{flex:1}
+header{padding:6px 8px}#langs{flex:1}#langs>button{height:42px;font-size:15px}#from,#to{flex:1;min-width:0;padding:2px 4px}#swap{width:46px}header .sp{display:none}#opts{position:static;padding:0 8px 8px}#opts button{flex:1 1 auto;height:42px;padding:2px 4px}
+#cp{height:32px;min-width:64px}section>div:first-child{min-height:30px;padding-block:2px}textarea,#out{padding:8px 12px}
+label[for=src]+span{display:none}footer{padding:4px 10px max(4px,env(safe-area-inset-bottom));min-height:26px}#stat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(prefers-reduced-motion:reduce){#caret{animation:none}}
+#shot{max-width:calc(100% - 16px);box-sizing:border-box;max-height:45%;object-fit:contain;align-self:flex-start;border:1px solid currentColor;opacity:.9;margin:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>tl</h1>
+<div id="langs" role="group" aria-label="languages">
+<button id="from" type="button" aria-haspopup="menu" aria-expanded="false" title="translate from"></button>
+<button id="swap" type="button" aria-label="swap languages" title="swap languages">⇄</button>
+<button id="to" type="button" aria-haspopup="menu" aria-expanded="false" title="translate to"></button>
+<div id="menu" role="menu" hidden></div>
+</div>
+<span class="sp"></span>
+</header>
+<main>
+<section>
+<div><label for="src">source</label><span><kbd>⏎</kbd> translate · <kbd>⇧⏎</kbd> newline</span></div>
+<textarea id="src" autofocus spellcheck="false" placeholder="type or paste Korean, English or Spanish… or paste a screenshot" aria-label="source text"></textarea>
+<img id="shot" alt="pasted image" hidden>
+</section>
+<section>
+<div><span id="outl">translation</span><button id="cp" type="button" aria-label="copy translation (Ctrl+Shift+C)" title="copy (Ctrl/Cmd+Shift+C)">copy</button></div>
+<div id="out" role="region" aria-labelledby="outl"><div id="senses"></div><i id="caret" aria-hidden="true"></i></div>
+</section>
+</main>
+<div id="opts" role="group" aria-label="options">
+<button id="md" type="button" aria-label="mode: auto" title="mode: auto looks up words and short phrases (all meanings), translates sentences"><b>mode </b>auto</button>
+<button id="st" type="button" aria-label="Korean speech level: auto" title="Korean speech level"><b>lvl </b>auto</button>
+</div>
+<footer><span id="stat" role="status">ready</span></footer>
+<script>
+const Q = new URLSearchParams(location.search);
+// Every change of the text is translated at once, and the answer is held back until typing seems to be over:
+// - the model says how likely the text is finished (fin: 버찌 99%, 버 0%); if it is, the answer shows after 100 ms;
+// - if not, only after a pause clearly longer than this typist's usual gap between keys.
+// Simulated against other strategies in perfsweep/spec. ?d=N: a fixed pause instead; ?cap=N: the longest pause.
+const FIXED_PAUSE = +(Q.get('d') ?? -1), CAP = +(Q.get('cap') ?? 500), SHORT = 100;
+const gaps = []; let lastKeyAt = 0;
+function longPause() {
+  if (gaps.length < 4) return Math.min(400, CAP);
+  const s = gaps.slice().sort((a, b) => a - b);
+  return Math.min(CAP, Math.max(300, Math.round(2 * s[Math.floor(s.length * 0.8)])));
+}
+// Corrections are different, whatever the end of the text looks like (measured with perfsweep/edits):
+// - inside the text: the end looks finished at every key, so wait a little longer than the usual gap between keys;
+// - several letters deleted in a row (backspace held down): the words passed on the way are not meant.
+let mid = false, deletes = 0;
+function noteEdit(was, now, gap) {
+  let same = 0; const n = Math.min(was.length, now.length);
+  while (same < n && was[same] === now[same]) same++;
+  mid = was.length - same >= 2 && now.length - same >= 2; // the last letter may be a Korean syllable still changing
+  deletes = now.length < was.length && !mid ? (gap < 250 ? deletes + 1 : 1) : 0;
+}
+function editPause() {
+  const s = gaps.slice().sort((a, b) => a - b);
+  return Math.min(300, Math.max(180, Math.round(1.4 * (s[s.length >> 1] || 150))));
+}
+function pauseFor(fin, word) {
+  if (FIXED_PAUSE >= 0) return FIXED_PAUSE;
+  if (mid || deletes > 1) return editPause();
+  const long = deletes ? Math.min(350, longPause()) : longPause(); // after one deleted letter: retype at once, or done
+  if (fin == null || /\s$/.test(src.value)) return long; // not known yet, or a space: more is coming
+  const unsure = p => 1 - Math.min(1, Math.max(0, (p - 0.05) / 0.45));
+  // A looked-up word or name that is complete but could go on ("michael stevens", "minecraft"): a bit more than the
+  // usual gap between keys. Simulated in perfsweep/edits/policy.py.
+  const s = gaps.slice().sort((a, b) => a - b);
+  const next = Math.min(long, Math.max(150, 1.25 * (s[s.length >> 1] || 200)));
+  return Math.round(Math.min(SHORT + (long - SHORT) * unsure(fin), word == null ? long : next + (long - next) * unsure(word)));
+}
+const $ = id => document.getElementById(id);
+// The keyboard covers the bottom of the page: let a long translation scroll clear of it.
+if (window.visualViewport) visualViewport.addEventListener('resize', () => {
+  const kb = innerHeight - visualViewport.height * visualViewport.scale;
+  out.style.paddingBottom = kb > 150 ? kb + 'px' : '';
+});
+const src = $('src'), out = $('out'), stat = $('stat'), bFrom = $('from'), bTo = $('to'), menu = $('menu'), bSt = $('st'), bCp = $('cp'), bMd = $('md');
+const NAMES = {'': 'auto', ko: '한국어', en: 'English', es: 'Español'};
+const STS = ['', 'polite', 'casual', 'formal'];
+const MDS = ['', 'lookup', 'translate'], MDL = ['auto', 'look up', 'translate'];
+const caret = $('caret'), sensesEl = $('senses');
+const tn = out.insertBefore(document.createTextNode(''), sensesEl); // a translation: one text node
+// The labels, in the language of the word typed (like the notes). The model always writes the English ones.
+const LABELS = {
+  ko: {noun: '명사', verb: '동사', adjective: '형용사', adverb: '부사', phrase: '표현', name: '고유명사', other: '기타',
+    slang: '속어', informal: '구어', formal: '격식', rude: '비속어', honorific: '높임말'},
+  es: {noun: 'sustantivo', verb: 'verbo', adjective: 'adjetivo', adverb: 'adverbio', phrase: 'expresión', name: 'nombre propio', other: 'otro',
+    slang: 'argot', informal: 'informal', formal: 'formal', rude: 'grosero', honorific: 'honorífico'},
+};
+// A looked-up word: rows for [{word, class, register, note}, ...] (all so far, parsed by the server).
+function showSenses(list, lang) {
+  const label = k => (LABELS[lang] || {})[k] || k;
+  while (sensesEl.children.length > list.length) sensesEl.lastChild.remove();
+  list.forEach((s, i) => {
+    let row = sensesEl.children[i];
+    if (!row) {
+      row = sensesEl.appendChild(document.createElement('div'));
+      row.append(document.createElement('b'), document.createElement('i'), document.createElement('i'), document.createElement('span'));
+      row.children[1].className = 'tag'; row.children[2].className = 'tag reg';
+    }
+    [s.word, label(s.class), label(s.register), s.note].forEach((v, k) => { if (row.children[k].textContent !== (v || '')) row.children[k].textContent = v || ''; });
+  });
+  (sensesEl.lastChild || out).append(caret);
+}
+let drawn = {text: '', senses: null, lang: ''}; // what is on screen
+function clearOut() { drawn = {text: '', senses: null, lang: ''}; out.append(caret); sensesEl.replaceChildren(); tn.data = ''; } // the caret first: it may be in a row
+// What the copy button gives: the translation, or "word — note" lines without the labels.
+const outText = () => tn.data || [...sensesEl.children].map(r => r.children[0].textContent + (r.children[3].textContent ? ' — ' + r.children[3].textContent : '')).join('\n');
+let from = '', to = '', st = 0, md = 0, timer = 0, cur = null, lastKey = '';
+const tl = window.__tl = {ready: 0, runs: [], translate, debounceMs: () => longPause()};
+
+// Korean if Hangul letters make up at least 1/5 of all letters.
+function isKo(s) {
+  let h = 0, l = 0;
+  for (const c of s) {
+    const p = c.codePointAt(0);
+    if (p >= 0xAC00 && p <= 0xD7A3 || p >= 0x1100 && p <= 0x11FF || p >= 0x3130 && p <= 0x318F) h++, l++;
+    else if (p < 128 ? (p | 32) >= 97 && (p | 32) <= 122 : /\p{L}/u.test(c)) l++;
+  }
+  return l > 0 && h * 5 >= l;
+}
+
+// The languages at the top: what was chosen ('' = auto) and, while there is text, what is really
+// translated. The server decides (direction() in lang.go) and says so with its answer (now = [from, to]);
+// until then only what needs no guessing is filled in.
+let now = null;
+function showDir(answer) {
+  const s = src.value;
+  if (answer) now = answer;
+  else if (!s.trim()) now = null;
+  else if (isKo(s)) now = ['ko', to && to !== 'ko' ? to : from && from !== 'ko' ? from : 'en'];
+  else if (now && now[0] === 'ko') now = null;
+  const label = (b, chosen, real, what) => {
+    b.textContent = chosen && (!real || real === chosen) ? NAMES[chosen] : real ? NAMES[real] : 'auto';
+    b.classList.toggle('auto', !chosen);
+    b.setAttribute('aria-label', what + ': ' + (chosen ? '' : 'auto ') + b.textContent);
+  };
+  label(bFrom, from, now && now[0], 'from'); label(bTo, to, now && now[1], 'to');
+  bSt.classList.toggle('dim', !!now && now[1] !== 'ko' || !now && !!to && to !== 'ko');
+}
+// Choices are remembered per browser (languages, mode, speech level).
+function save() { try { localStorage.setItem('tl-opts', JSON.stringify({from, to, mode: MDS[md], style: STS[st]})); } catch {} }
+function restore() {
+  try {
+    const o = JSON.parse(localStorage.getItem('tl-opts')) || {};
+    const [f, t] = (localStorage.getItem('tl-langs') || '>').split('>'); // saved by the first version
+    const f2 = o.from ?? f, t2 = o.to ?? t;
+    if (f2 in NAMES && t2 in NAMES && (!f2 || f2 !== t2)) { from = f2; to = t2; }
+    md = Math.max(0, MDS.indexOf(o.mode)); st = Math.max(0, STS.indexOf(o.style));
+  } catch {}
+}
+// Both sides never hold the same language: they swap instead.
+function setLangs(f, t) {
+  from = f; to = t; now = null;
+  save();
+  showDir();
+  send(src.value, performance.now());
+}
+function closeMenu() { menu.hidden = true; bFrom.setAttribute('aria-expanded', 'false'); bTo.setAttribute('aria-expanded', 'false'); }
+function openMenu(b) {
+  const again = b.getAttribute('aria-expanded') === 'true';
+  closeMenu();
+  if (again) return;
+  const isFrom = b === bFrom, chosen = isFrom ? from : to;
+  menu.replaceChildren(...Object.keys(NAMES).map(l => {
+    const o = document.createElement('button');
+    o.type = 'button'; o.setAttribute('role', 'menuitemradio'); o.setAttribute('aria-checked', String(l === chosen));
+    o.textContent = l ? NAMES[l] : 'auto';
+    o.onclick = () => {
+      closeMenu();
+      if (isFrom) setLangs(l, l && l === to ? from : to); else setLangs(l && l === from ? to : from, l);
+    };
+    return o;
+  }));
+  menu.style.left = isFrom ? '0' : 'auto'; menu.style.right = isFrom ? 'auto' : '0';
+  menu.hidden = false; b.setAttribute('aria-expanded', 'true');
+}
+bFrom.onclick = () => openMenu(bFrom);
+bTo.onclick = () => openMenu(bTo);
+$('swap').onclick = () => {
+  closeMenu();
+  const [f, t] = now || [from, to];
+  setLangs(t, f);
+};
+addEventListener('click', e => { if (!$('langs').contains(e.target)) closeMenu(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+function showOpts() {
+  bMd.innerHTML = '<b>mode </b>' + MDL[md];
+  bMd.setAttribute('aria-label', 'mode: ' + MDL[md]);
+  const sl = STS[st] || 'auto';
+  bSt.innerHTML = '<b>lvl </b>' + sl;
+  bSt.setAttribute('aria-label', 'Korean speech level: ' + sl);
+  showDir();
+}
+
+// Finished answers of this visit: going back to a text seen before (a typo deleted again) needs no new request.
+const seen = new Map(), fins = new Map(); // fins: how finished a text looked; the server only says so the first time it reads it
+function remember(key, a) {
+  seen.delete(key); seen.set(key, a);
+  if (seen.size > 300) seen.delete(seen.keys().next().value);
+}
+
+// Start a translation; returns a Promise of the run object, or null if skipped. With wait, its output stays
+// hidden until the pause is over (settle), and nobody sees it if the text changes before that.
+function send(text, inputAt, force, image, wait) {
+  const key = from + '>' + to + '|' + st + '|' + md + '|' + text.trim() + (image ? '|img' + image.length + image.slice(-32) : '');
+  if (!text.trim() && !image) { if (cur) cur.ac.abort(); clearTimeout(timer); lastKey = ''; return null; }
+  if (!force && key === lastKey) { // same text again (a space, or an option changed back)
+    if (cur && !cur.shown) { cur.run.inputAt = inputAt; settle(cur, wait); }
+    return null;
+  }
+  if (cur) { cur.replaced = true; cur.ac.abort(); out.classList.remove('busy'); }
+  lastKey = key;
+  const run = {text, inputAt, sentAt: 0, firstPaintAt: 0, doneAt: 0, aborted: false, serverFirstMs: null, serverTotalMs: null, fin: null, shownAt: 0};
+  const job = cur = {run, ac: new AbortController(), i: tl.runs.push(run) - 1, held: '', text: '', senses: null, shown: false, over: false};
+  const payload = {text, from, to, style: STS[st], mode: MDS[md], image};
+  const body = JSON.stringify(payload);
+  const known = !force && !image && seen.get(key);
+  if (known) { run.fin = known.fin; run.word = known.word; run.known = true; job.held = known.text; job.senses = known.senses; job.from = known.from; showDir([known.from, known.dir]); }
+  else if (!image && fins.has(key)) [run.fin, run.word] = fins.get(key);
+  job.key = key;
+  run.sentAt = performance.now();
+  settle(job, wait);
+  return (known ? Promise.resolve(job.painted) : stream(job, payload, body).then(() => {
+    if (!image && job.dir && (job.text || job.senses)) remember(key, {text: job.text, senses: job.senses, fin: run.fin, word: run.word, from: job.from, dir: job.dir});
+  })).catch(e => {
+    if (job.ac.signal.aborted) { run.aborted = true; return; }
+    run.error = String(e && e.message || e);
+    lastKey = ''; // allow retrying the same input
+    reveal(job);
+    stat.className = 'err'; stat.textContent = 'error: ' + run.error;
+  }).then(async () => {
+    job.over = true; run.doneAt = performance.now();
+    if (!run.aborted) await job.seen; // finished but still held back
+    if (job.old && !run.aborted && cur === job) { // it repeated the old answer up to here: is that all of it?
+      const s = job.senses, o = job.old;
+      if (s ? s.length !== o.senses.length || flat(s.at(-1)) !== flat(o.senses.at(-1)) : job.text1 !== o.text) redraw(job);
+    }
+    if (cur === job) {
+      if (!run.aborted && !run.error && !job.text1) clearOut(); // no answer (half a word): not the one for the text before
+      cur = null; out.classList.remove('busy', 'stale');
+    }
+    if (!run.aborted && !run.error) showStats(run);
+    if (job.shown) report(run);
+    return run;
+  });
+}
+// (Re)start the wait before a job's output may show; wait = false shows it now.
+function settle(job, wait) {
+  clearTimeout(timer);
+  job.seen = job.seen || new Promise(r => { job.seenNow = r; job.ac.signal.addEventListener('abort', () => { job.run.aborted = job.run.aborted || !job.shown; r(); }); });
+  const left = wait ? job.run.inputAt + pauseFor(job.run.fin, job.run.word) - performance.now() : 0;
+  if (left <= 0) reveal(job); else timer = setTimeout(() => reveal(job), left);
+}
+function reveal(job) {
+  if (job.shown || job.ac.signal.aborted) return;
+  job.shown = true; job.run.shownAt = performance.now();
+  if (!job.over) out.classList.add('busy');
+  if (job.held) paint(job, job.held); else if (!job.over) out.classList.add('stale'); // old text, dimmed, until new text arrives
+  stat.className = ''; if (!job.over) stat.textContent = '…';
+  job.seenNow();
+}
+// After fixing a typo the answer is often the same again: while the new one only repeats what is on screen, leave it
+// there instead of wiping it and writing it out once more.
+const flat = s => [s.word, s.class, s.register, s.note].map(v => v || '').join('\x1f').replace(/\x1f+$/, '');
+function repeats(job, old) {
+  if (!job.senses) return !old.senses && old.text.startsWith(job.text1);
+  const n = job.senses.length;
+  return !!old.senses && old.lang === job.from && n <= old.senses.length &&
+    job.senses.every((s, i) => i < n - 1 ? flat(s) === flat(old.senses[i]) : flat(old.senses[i]).startsWith(flat(s)));
+}
+function draw(job, text) {
+  if (job.senses) showSenses(job.senses, job.from); else tn.appendData(text);
+  drawn = {text: tn.data, senses: job.senses, lang: job.from};
+}
+function redraw(job) { job.old = null; clearOut(); draw(job, job.text1); }
+function paint(job, text) {
+  const run = job.run;
+  const going = run.firstPaintAt || job.painted;
+  job.text1 = (job.text1 || '') + text;
+  if (!going) { job.old = drawn; out.classList.remove('stale'); }
+  if (!job.old) draw(job, text); else if (!repeats(job, job.old)) redraw(job);
+  if (going) return;
+  job.painted = new Promise(r => requestAnimationFrame(() => { run.firstPaintAt = performance.now(); performance.mark('tl-first-' + job.i); r(); }));
+}
+
+// Only while someone is connected to the activity feed (tl watch): send the key
+// timings and when the words appeared, all in ms, relative to the last key.
+let watching = false, keyLog = []; // [ms since the previous key, text length]
+function report(run) {
+  const keys = keyLog; keyLog = [];
+  if (!watching) return;
+  const rel = t => t ? Math.round(t - run.inputAt) : null;
+  fetch('/api/report', {method: 'POST', body: JSON.stringify({text: run.text, keys, pause: pauseFor(run.fin, run.word), fin: run.fin,
+    sent: rel(run.sentAt), first: rel(run.firstPaintAt), done: rel(run.doneAt), aborted: run.aborted || undefined,
+    touch: matchMedia('(pointer: coarse)').matches})}).catch(() => {});
+}
+// Persistent WebSocket to /api/ws: sends each keystroke (and implicitly cancels
+// the previous in-flight translation) in a single frame with zero HTTP setup overhead.
+// Falls back seamlessly to POST /api/translate if WS is unavailable or disabled (?ws=0).
+const USE_WS = Q.get('ws') !== '0' && typeof WebSocket !== 'undefined';
+let ws = null, wsSeq = 0, wsRetry = 250, wsTimer = 0, wsActive = null;
+function openWS() {
+  if (!USE_WS || (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING))) return;
+  clearTimeout(wsTimer);
+  try {
+    const u = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws';
+    const sock = ws = new WebSocket(u);
+    sock.onopen = () => { wsRetry = 250; };
+    sock.onmessage = e => {
+      if (!wsActive) return;
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; }
+      if (m.id !== wsActive.id) return;
+      wsActive.onMsg(m);
+    };
+    sock.onclose = sock.onerror = () => {
+      if (ws === sock) ws = null;
+      if (wsActive && wsActive.sock === sock) { const a = wsActive; wsActive = null; a.onDrop(); }
+      if (!document.hidden) {
+        clearTimeout(wsTimer);
+        wsTimer = setTimeout(openWS, wsRetry);
+        wsRetry = Math.min(5000, wsRetry * 2);
+      }
+    };
+  } catch {}
+}
+openWS();
+addEventListener('online', () => { wsRetry = 250; openWS(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { wsRetry = 250; openWS(); } });
+
+function handleEvent(job, m, state) {
+  const {run, ac} = job;
+  if (ac.signal.aborted) return;
+  if (m.t != null) {
+    state.first = false;
+    job.text += m.t;
+    if (m.senses) job.senses = m.senses;
+    if (job.shown) paint(job, m.t); else job.held += m.t;
+  } else if (m.fin != null) {
+    run.fin = m.fin; run.word = m.word; fins.set(job.key, [m.fin, m.word]); if (fins.size > 600) fins.delete(fins.keys().next().value);
+    if (!job.shown && !halfTyped(src.value)) settle(job, true);
+  } else if (m.dir) {
+    watching = !!m.watch;
+    // text read from a screenshot: show it in the source box, where it can be corrected
+    if (m.src && !src.value) { src.value = m.src; lastKey = from + '>' + to + '|' + st + '|' + md + '|' + m.src; }
+    if (m.from) { job.from = m.from; job.dir = m.dir; showDir([m.from, m.dir]); }
+  }
+  else if (m.error) throw Error(m.error);
+  else if (m.done) {
+    run.serverFirstMs = m.first_ms; run.serverTotalMs = m.total_ms;
+    run.read = m.read; run.wrote = m.wrote; run.retries = m.retries;
+  }
+}
+
+async function streamHTTP(job, body) {
+  const {ac} = job;
+  const res = await fetch('/api/translate', {method: 'POST', headers: {'Content-Type': 'application/json'}, body, signal: ac.signal});
+  if (!res.ok || !res.body) throw Error('HTTP ' + res.status);
+  const rd = res.body.getReader(), dec = new TextDecoder();
+  let buf = ''; const state = {first: true};
+  const handle = line => {
+    if (!line.trim() || ac.signal.aborted) return;
+    handleEvent(job, JSON.parse(line), state);
+  };
+  for (;;) {
+    const {value, done} = await rd.read();
+    if (done) break;
+    buf += dec.decode(value, {stream: true});
+    let n;
+    while ((n = buf.indexOf('\n')) >= 0) { handle(buf.slice(0, n)); buf = buf.slice(n + 1); }
+  }
+  handle(buf + dec.decode());
+  if (state.first && !ac.signal.aborted && job.shown) clearOut(); // finished with no text
+  await job.painted; // so the run reports firstPaintAt even for very fast streams
+}
+
+function streamWS(job, payload, body) {
+  const sock = ws;
+  const id = ++wsSeq;
+  const {ac} = job;
+  const state = {first: true};
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = fn => { if (settled) return; settled = true; if (wsActive && wsActive.id === id) wsActive = null; fn(); };
+    ac.signal.addEventListener('abort', () => {
+      if (!job.replaced && sock.readyState === WebSocket.OPEN) {
+        try { sock.send(JSON.stringify({id, cancel: true})); } catch {}
+      }
+      finish(() => reject(new DOMException('Aborted', 'AbortError')));
+    }, {once: true});
+    wsActive = {
+      id, sock,
+      onMsg(m) {
+        try {
+          handleEvent(job, m, state);
+          if (m.done) {
+            if (state.first && !ac.signal.aborted && job.shown) clearOut();
+            finish(() => Promise.resolve(job.painted).then(resolve, reject));
+          }
+        } catch (err) {
+          finish(() => reject(err));
+        }
+      },
+      onDrop() {
+        if (ac.signal.aborted) { finish(() => reject(new DOMException('Aborted', 'AbortError'))); return; }
+        // If the socket dropped before any output arrived, retry transparently over HTTP.
+        if (state.first) { finish(() => streamHTTP(job, body).then(resolve, reject)); return; }
+        finish(() => reject(Error('connection lost')));
+      },
+    };
+    try {
+      sock.send(JSON.stringify({id, ...payload}));
+    } catch {
+      wsActive = null;
+      finish(() => streamHTTP(job, body).then(resolve, reject));
+    }
+  });
+}
+
+function stream(job, payload, body) {
+  if (USE_WS && ws && ws.readyState === WebSocket.OPEN) return streamWS(job, payload, body);
+  if (USE_WS && (!ws || ws.readyState === WebSocket.CLOSED)) openWS();
+  return streamHTTP(job, body);
+}
+
+function showStats(r) {
+  const f = r.firstPaintAt ? Math.round(r.firstPaintAt - r.sentAt) + 'ms' : '–';
+  let s = 'first ' + f + ' · done ' + Math.round(Math.max(r.doneAt, r.shownAt) - r.sentAt) + 'ms';
+  if (r.serverTotalMs != null) s += ' · server ' + r.serverFirstMs + '/' + r.serverTotalMs + 'ms';
+  if (r.read != null) s += ' · read ' + r.read + ' wrote ' + r.wrote;
+  if (r.known) s = 'known · ' + s;
+  if (r.retries) s += ' · retries ' + r.retries;
+  stat.textContent = s;
+}
+
+function copy() {
+  if (!outText()) return;
+  navigator.clipboard.writeText(outText()).then(() => {
+    bCp.textContent = 'copied'; setTimeout(() => bCp.textContent = 'copy', 900);
+  }, () => { bCp.textContent = 'failed'; setTimeout(() => bCp.textContent = 'copy', 900); });
+}
+
+// Automation hook: set text (and options), translate now, resolve with the run.
+function translate(text, opts) {
+  src.value = text;
+  if (opts) {
+    if (opts.from != null) from = opts.from === 'auto' ? '' : opts.from;
+    if (opts.to != null) to = opts.to === 'auto' ? '' : opts.to;
+    if (opts.style != null && STS.includes(opts.style)) st = STS.indexOf(opts.style);
+  }
+  showOpts();
+  return send(text, performance.now(), true);
+}
+
+// A Korean syllable still being composed (갈ㅁ): nothing to translate yet. ㅋㅋ and ㅇㅇ are words.
+const halfTyped = t => /(^|[^ㄱ-ㅣ])[ㄱ-ㅣ]$/.test(t.trimEnd());
+let lastText = '';
+src.addEventListener('input', e => {
+  const t = performance.now();
+  noteEdit(lastText, src.value, t - lastKeyAt); lastText = src.value;
+  if (lastKeyAt && t - lastKeyAt < 1000) { gaps.push(t - lastKeyAt); if (gaps.length > 30) gaps.shift(); }
+  if (keyLog.length < 500) keyLog.push([lastKeyAt ? Math.round(t - lastKeyAt) : 0, src.value.length]);
+  lastKeyAt = t;
+  showDir();
+  if (halfTyped(src.value)) { clearTimeout(timer); return; } // an answer on its way stays hidden
+  send(src.value, t, false, undefined, e.inputType !== 'insertFromPaste');
+});
+src.addEventListener('keydown', e => {
+  // Enter translates; skip while an IME (Hangul) composition is active.
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    send(src.value, performance.now());
+  }
+});
+// The source box keeps the focus, so you can always just type:
+// - pressing a button or empty space does not take it away (on a phone this also keeps the keyboard as it is);
+// - the translation can still be selected to copy; the next key typed goes back to the source box;
+// - coming back to the window focuses it again and selects the old text, so typing replaces it.
+const touch = matchMedia('(pointer:coarse)').matches;
+document.addEventListener('mousedown', e => { if (e.target !== src && !out.contains(e.target)) e.preventDefault(); });
+document.addEventListener('click', () => { if (!touch && getSelection().isCollapsed) src.focus(); });
+document.addEventListener('keydown', e => {
+  if (document.activeElement === src || e.altKey || e.key === 'Tab') return;
+  const printable = e.key.length === 1 || e.keyCode === 229 || e.key === 'Backspace';
+  if (printable && (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() === 'v')) src.focus();
+}, true);
+let away = false;
+addEventListener('blur', () => { away = true; });
+addEventListener('focus', () => {
+  if (document.activeElement !== src) src.focus();
+  if (!away) return;
+  away = false;
+  if (!touch) src.select();
+  if (ws && ws.readyState === WebSocket.OPEN) { try { ws.send('{"warm":true}'); } catch {} }
+  else { openWS(); fetch('/api/warm', {method: 'POST'}).catch(() => {}); }
+});
+addEventListener('pageshow', () => src.focus());
+// A pasted or dropped screenshot: shrink it (the model reads fewer image tokens: faster), show it, and
+// translate the text in it.
+const shot = $('shot');
+async function sendImage(file) {
+  const t = performance.now();
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.9);
+  shot.src = url; shot.hidden = false;
+  src.value = '';
+  send('', t, true, url);
+}
+const imageIn = dt => [...(dt && dt.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+addEventListener('paste', e => {
+  const it = imageIn(e.clipboardData);
+  if (!it) return;
+  e.preventDefault();
+  sendImage(it.getAsFile());
+});
+addEventListener('dragover', e => { if (imageIn(e.dataTransfer)) e.preventDefault(); });
+addEventListener('drop', e => {
+  const it = imageIn(e.dataTransfer);
+  if (!it) return;
+  e.preventDefault();
+  sendImage(it.getAsFile());
+});
+src.addEventListener('input', () => { if (!shot.hidden && src.value) shot.hidden = true; });
+bMd.onclick = () => { md = (md + 1) % 3; save(); showOpts(); send(src.value, performance.now()); };
+bSt.onclick = () => { st = (st + 1) % 4; save(); showOpts(); send(src.value, performance.now()); };
+bCp.onclick = copy;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyC') { e.preventDefault(); copy(); }
+});
+
+restore();
+showOpts();
+src.focus();
+tl.ready = performance.now();
+performance.mark('tl-ready');
+</script>
+</body>
+</html>

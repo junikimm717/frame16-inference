@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Custom-configured Pi coding agent backed by local Qwen4 llama-server
+# with live token performance & MTP speculative decoding telemetry.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+export PI_CODING_AGENT_DIR="${PI_CODING_AGENT_DIR:-$ROOT/agent}"
+export PI_OFFLINE="${PI_OFFLINE:-1}"
+export PI_SKIP_VERSION_CHECK="${PI_SKIP_VERSION_CHECK:-1}"
+exec "$ROOT/node_modules/.bin/pi" "$@"

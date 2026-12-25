@@ -1,0 +1,272 @@
+[
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "너 왜 이렇게 오버해?",
+  "ref": "Why are you being so extra?",
+  "out": "Why are you overreacting?"
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "걔 완전 내 편이야.",
+  "ref": "She's totally on my side.",
+  "out": "He's totally on my side."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "그건 좀 선 넘었다.",
+  "ref": "That's crossing the line.",
+  "out": "That's crossing the line."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "이번 생은 망했어.",
+  "ref": "This life is a lost cause.",
+  "out": "My life is ruined this time."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "티 나? 나 좀 긴장했거든.",
+  "ref": "Is it obvious? I'm a little nervous.",
+  "out": "Is it obvious? I'm a bit nervous."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "웃기고 있네.",
+  "ref": "Don't make me laugh.",
+  "out": "Don't make me laugh."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "너 진짜 눈치 빠르다.",
+  "ref": "You're really quick to pick up on things.",
+  "out": "You're really quick on the uptake."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "말 놓으셔도 돼요.",
+  "ref": "You can speak casually to me.",
+  "out": "You can speak casually to me."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "내가 쏠게.",
+  "ref": "It's on me.",
+  "out": "It's on me."
+ },
+ {
+  "set": "heldout2",
+  "src": "ko",
+  "text": "어쩐지 조용하더라.",
+  "ref": "No wonder it was so quiet.",
+  "out": "No wonder it was so quiet."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "Don't push your luck.",
+  "ref": "너무 욕심 부리지 마.",
+  "out": "너무 까불지 마세요."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "I'm beat. Let's head home.",
+  "ref": "나 완전 지쳤어. 집에 가자.",
+  "out": "나 너무 지쳤어. 이제 집에 가자."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "She ghosted me after the second date.",
+  "ref": "걔 두 번째 데이트 후에 잠수 탔어.",
+  "out": "두 번째 데이트 후에 그녀가 잠수 탔어요."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "Get a grip, man.",
+  "ref": "정신 좀 차려.",
+  "out": "정신 좀 차려."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "It's on the tip of my tongue.",
+  "ref": "입안에서 맴도는데.",
+  "out": "입가에서 맴도는데 생각이 안 나요."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "You're such a buzzkill.",
+  "ref": "너 진짜 분위기 깬다.",
+  "out": "너 진짜 분위기 깨는구나."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "I'll fill you in later.",
+  "ref": "나중에 자세히 얘기해 줄게.",
+  "out": "나중에 자세히 얘기해 줄게."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "He got fired last week.",
+  "ref": "걔 지난주에 잘렸어.",
+  "out": "그는 지난주에 해고당했어요."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "Could you keep it down a little? Some of us are trying to work.",
+  "ref": "좀 조용히 해 주실래요? 일하는 사람도 있어서요.",
+  "out": "조금만 조용히 해 주실 수 있나요? 여기 일하려는 사람들이 좀 있어서요."
+ },
+ {
+  "set": "heldout2",
+  "src": "en",
+  "text": "No hard feelings, okay?",
+  "ref": "서운해하지 마, 알았지?",
+  "out": "서운해하지 마, 알았지?"
+ },
+ {
+  "set": "lookups",
+  "text": "선",
+  "to": "en",
+  "senses": [
+   [
+    "line"
+   ],
+   [
+    "blind date",
+    "matchmak",
+    "arranged"
+   ]
+  ],
+  "out": "line — a long, thin mark\nline/boundary — a limit or border\nseniority — social or professional hierarchy\nline/connection — a phone or internet connection"
+ },
+ {
+  "set": "lookups",
+  "text": "쏘다",
+  "to": "en",
+  "senses": [
+   [
+    "shoot",
+    "fire"
+   ],
+   [
+    "treat",
+    "pay",
+    "buy"
+   ],
+   [
+    "sting"
+   ]
+  ],
+  "out": "shoot — to fire a weapon\nto treat — to pay for someone else (slang)\nto travel — to go somewhere quickly (slang)"
+ },
+ {
+  "set": "lookups",
+  "text": "현타",
+  "to": "en",
+  "senses": [
+   [
+    "reality",
+    "disillusion",
+    "sober",
+    "wake-up"
+   ]
+  ],
+  "out": "reality check — moment of sudden clarity or disillusionment\nburnout — feeling of emptiness or exhaustion"
+ },
+ {
+  "set": "lookups",
+  "text": "오지랖",
+  "to": "en",
+  "senses": [
+   [
+    "nosy",
+    "meddl",
+    "busybody"
+   ]
+  ],
+  "out": "meddling — interfering in others' business\nnosiness — being overly curious about others"
+ },
+ {
+  "set": "lookups",
+  "text": "sick",
+  "to": "ko",
+  "senses": [
+   [
+    "아픈",
+    "병"
+   ],
+   [
+    "끝내",
+    "쩐다",
+    "멋진",
+    "대박"
+   ]
+  ],
+  "out": "아픈 — 몸 상태가 좋지 않은\n멋진 — 슬랭: 매우 훌륭하거나 멋진"
+ },
+ {
+  "set": "lookups",
+  "text": "date",
+  "to": "ko",
+  "senses": [
+   [
+    "날짜"
+   ],
+   [
+    "데이트"
+   ],
+   [
+    "대추"
+   ]
+  ],
+  "out": "날짜 — 달력상의 특정한 날\n데이트 — 연인과의 만남\n대추 — 과일의 종류\n데이터 — 정보나 수치"
+ },
+ {
+  "set": "lookups",
+  "text": "shade",
+  "to": "ko",
+  "senses": [
+   [
+    "그늘"
+   ],
+   [
+    "디스",
+    "돌려 까",
+    "비꼬",
+    "깎아내리",
+    "디스하"
+   ]
+  ],
+  "out": "그늘 — 빛이 가려진 곳\n그림자 — 물체에 의해 생긴 어두운 부분\n색조 — 색의 밝기나 농도\n비난 — 은근히 비꼬는 말 (slang)"
+ },
+ {
+  "set": "lookups",
+  "text": "ride or die",
+  "to": "ko",
+  "senses": [
+   [
+    "의리",
+    "끝까지",
+    "함께",
+    "찐친"
+   ]
+  ],
+  "out": "의리 있는 친구 — 어떤 상황에서도 곁을 지키는 사람\n죽고 못 사는 — 매우 헌신적인 관계"
+ }
+]
