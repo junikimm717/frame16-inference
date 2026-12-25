@@ -1,24 +1,16 @@
-# Local Heterogeneous MoE Inference Stack
+# Mining Diamonds on a Framework 16
 
-A tuned local inference stack built on a patched `llama.cpp` (`b13119` + `v14-full.patch`) for a specific constrained heterogeneous laptop configuration:
+Squeezing every last bit of inference performance on a framework 16 laptop.
+Turns out every time the agent says we can't optimize further, it actually can
+and just needs to be steered right :)
+
+We are trying to optimize two different targets: `n=1` 100k context agentic
+work, and low-latency english-korean translation.
+
+For people interested in hardware:
 
 - **GPU:** NVIDIA RTX 5070 Laptop (`8,151 MiB` VRAM, `~7,799 MiB` usable CUDA ceiling, SM120 Blackwell, `100 W` VBIOS power cap)
 - **CPU:** AMD Ryzen AI 9 HX 370 (4× Zen 5 + 8× Zen 5c, 12 cores, AVX-512, 32 GB system RAM)
-
-Because the active models are 23–25 GB MoE weights that do not fit in 8 GB of VRAM, the engine splits execution across both processors—keeping attention, KV cache, MTP draft weights, and a ~2.25 GB GPU expert cache in VRAM while running uncached MoE experts on AVX-512 CPU cores overlapped with GPU compute. Only one model is loaded at a time; both deployments share the same `llama-server` binary.
-
----
-
-## Models
-
-- **Chat & Coding — `Qwen4-35B-A3B-Uncensored` (`AD-IQ2_XS`)**
-  - Paired with a custom V4 EAGLE-3 multi-token prediction (MTP) draft head (`mtp-Qwen4-35B-A3B-AD-IQ2_XS-Q8_0-v4.gguf`, ~1.9 GB) and a 64K frequent-token draft vocab shortlist.
-  - Configured for **100K context** (`q8_0` K / `q4_0` V, `UBATCH=2048`, `2,250 MiB` GPU MoE cache) with dynamic per-step speculative drafting (`G1–G7`, 2–8 tokens/step) controlled by an online receding-horizon MPC / Dinkelbach stopping law.
-  - Served through `framechat` (Go WebSocket/SSE proxy + Preact web UI with live telemetry and D3 turn charts) and a custom-configured **Pi** terminal coding agent (`client/pi`).
-
-- **KO↔EN Translation — `Gemma 4 26B-A4B-it` (`UD-Q4_K_M`)**
-  - Paired with an MTP draft head and optional CPU vision projector (`mmproj-gemma-4-26B-A4B-it-BF16.gguf`) at **4K context** (`f16` KV, `--swa-full`).
-  - Served through `translate/tl` (Go CLI and WebSocket UI).
 
 ---
 
@@ -36,14 +28,27 @@ All Qwen4 numbers measured on the RTX 5070 Laptop (8 GB) + Ryzen AI 9 HX 370 at 
 
 ---
 
-## Main Optimizations
+## Models
 
-Most engine changes live in `engine/patches/v14-full.patch` and are gated behind environment variables in `deploy/qwen4.env` and `deploy/gemma.env`:
+- **Chat & Coding — `Qwen4-35B-A3B-Uncensored` (`AD-IQ2_XS`)**
+  - Paired with a custom V4 EAGLE-3 multi-token prediction (MTP) draft head (`mtp-Qwen4-35B-A3B-AD-IQ2_XS-Q8_0-v4.gguf`, ~1.9 GB) and a 64K frequent-token draft vocab shortlist.
+  - Configured for **100K context** (`q8_0` K / `q4_0` V, `UBATCH=2048`, `2,250 MiB` GPU MoE cache) with dynamic per-step speculative drafting (`G1–G7`, 2–8 tokens/step).
+  - Served through `framechat` (Go WebSocket/SSE proxy + Preact web UI with live telemetry and D3 turn charts) and a custom-configured **Pi** terminal coding agent (`client/pi`).
 
-- **Heterogeneous MoE overlap & caching:** Async LRU GPU expert cache (`2,250 MiB`), GPU-side `slot_map`, overlapped per-layer DtoH prefetch stream, and fused AVX-512 CPU MoE kernels (`IQ2_XS`/`IQ3_S`/`IQ4_XS`) with single-pass weighted reduction.
-- **CUDA decode kernels:** Fused `gate + up + SwiGLU` MoE cache views, fused Qwen4 hyper-connection kernels, persistent `Q8_1` activation cache across `mmvq`/`mmq-few`, widened multi-column `mmvq` fusion (`n_tokens <= 8`), and pure-GPU `Q4_K` LM head.
-- **Zero-VRAM multi-scheduler & dynamic speculation:** Device-only shared GPU compute buffers (`ggml_gallocr_share_buffers`) across variable verify batch sizes (`n_tokens=2..8`) paired with a cascade receding-horizon MPC / Dinkelbach stopping controller (`LLAMA_MTP_ADAPT=4`) that adapts draft depth (`G1–G7`) per step to draft confidence, context length, and measured step latency.
-- **Prefill & 8 GB VRAM headroom:** Chunked QSA, zero-`im2col` PLE, dynamic KV padding, and `UBATCH=2048` keeping 78K+ active context below `7,700 MiB` peak VRAM.
+- **KO↔EN Translation — `Gemma 4 26B-A4B-it` (`UD-Q4_K_M`)**
+  - Paired with an MTP draft head, a 64K bilingual KO+EN draft vocab shortlist, and an optional CPU vision projector (`mmproj-gemma-4-26B-A4B-it-BF16.gguf`) at **4K context** (`f16` KV, `--swa-full`).
+  - Served through `translate/tl` (Go CLI and WebSocket UI).
+
+---
+
+## What We Mined
+
+Engine changes live in `engine/patches/v14-full.patch` and are gated behind environment variables in `deploy/qwen4.env` and `deploy/gemma.env`:
+
+- **GPU/CPU MoE overlap & caching:** Keep hot MoE experts in a GPU LRU cache and run cold experts on AVX-512 CPU cores in parallel with GPU compute, hiding PCIe transfers and fusing CPU expert reduction into a single pass.
+- **Decode kernel fusion & `n=1` scheduler cuts:** Fuse quantized MoE/hyper-connection ops, cache quantized activations across matmuls, widen multi-column decode kernels up to 8 tokens/step, and strip redundant syncs, graph rebuilds, and CUDA-graph recapture overhead for single-user (`n=1`) decode.
+- **Dynamic speculative decoding & draft shortlists:** Share one GPU compute buffer across variable verify batch sizes (zero extra VRAM) so draft depth can shift freely per step (`G1–G7`) via a receding-horizon MPC / Dinkelbach stopping controller that adapts to live confidence, context length, and measured step latency — paired with domain-tuned 64K draft vocab shortlists.
+- **Prefill & 8 GB VRAM headroom:** Async expert prefetching, chunked attention/PLE to shrink scratch buffers, and larger prefill microbatches so 78K+ active context still fits under `7,700 MiB` peak VRAM.
 
 ---
 
