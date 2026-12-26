@@ -45,10 +45,12 @@ All Qwen4 numbers measured on the RTX 5070 Laptop (8 GB) + Ryzen AI 9 HX 370 at 
 
 Engine changes live in `engine/patches/v14-full.patch` and are gated behind environment variables in `deploy/qwen4.env` and `deploy/gemma.env`:
 
-- **GPU/CPU MoE overlap & caching:** Keep hot MoE experts in a GPU LRU cache and run cold experts on AVX-512 CPU cores in parallel with GPU compute, hiding PCIe transfers and fusing CPU expert reduction into a single pass.
-- **Decode kernel fusion & `n=1` scheduler cuts:** Fuse quantized MoE/hyper-connection ops, cache quantized activations across matmuls, widen multi-column decode kernels up to 8 tokens/step, and strip redundant syncs, graph rebuilds, and CUDA-graph recapture overhead for single-user (`n=1`) decode.
-- **Dynamic speculative decoding & draft shortlists:** Share one GPU compute buffer across variable verify batch sizes (zero extra VRAM) so draft depth can shift freely per step (`G1–G7`) via a receding-horizon MPC / Dinkelbach stopping controller that adapts to live confidence, context length, and measured step latency — paired with domain-tuned 64K draft vocab shortlists.
-- **Prefill & 8 GB VRAM headroom:** Async expert prefetching, chunked attention/PLE to shrink scratch buffers, and larger prefill microbatches so 78K+ active context still fits under `7,700 MiB` peak VRAM.
+- **GPU/CPU MoE overlap & caching:** Load-time requantization of dense/LM-head/MTP weights to free VRAM for a warm-started GPU LRU expert cache, overlapped with hand-tuned AVX-512 CPU MoE kernels (`IQ2_XS`/`IQ3_S`/`IQ4_XS`), single-pass CPU reduction, and async PCIe prefetching.
+- **Custom CUDA kernels & GPU L2 prefetching:** Custom `d=512` FlashAttention decode kernel, fused quantized MoE/hyper-connection ops, persistent `Q8_1` activation caching across matmuls, widened multi-column decode fusion (`n_tokens <= 8`), and explicit GPU L2 weight prefetching.
+- **`n=1` scheduler & launch-overhead cuts:** Device-side pre-enqueue to keep the GPU fed ahead of CPU splits, cached graphs/syncs, fast CUDA-graph recapture, and zero-yield single-user server loops.
+- **Speculative decoding, custom V4 MTP head & dynamic control:** Distilled V4 EAGLE-3 MTP head, merged draft catch-up, penalty-mirrored GPU sampling, domain-tuned 64K draft vocab shortlists, and a zero-VRAM shared-buffer multi-scheduler driven by a receding-horizon MPC / Dinkelbach stopping controller (`G1–G7`).
+- **Prefill & 8 GB VRAM headroom:** Dynamic tiled AVX-512 prefill, async expert prefetching, chunked attention/PLE to shrink scratch buffers, and larger prefill microbatches so 78K+ active context fits under `7,700 MiB` peak VRAM.
+- **Client-side latency & rendering:** Prefix-cached WebSocket servers, adaptive-pause speculative pre-reading + Korean typo/echo guards in `translate/tl`, and `O(1)` incremental block-cached rendering + vendored D3 turn telemetry in `framechat`.
 
 ---
 
