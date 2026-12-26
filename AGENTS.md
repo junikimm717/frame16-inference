@@ -88,10 +88,10 @@ Keep all engine optimizations gated by environment variables configured in `depl
 ## 4. Runtime Configuration & Verified Dead-Ends
 
 Active Qwen4 defaults in `deploy/qwen4.env`:
-- `CTX=102400`, `BATCH=2048`, `UBATCH=2048`, `EXPERT_CACHE=2250`, `KV_K=q8_0`, `KV_V=q4_0`, `CPU_SHARE=0.85`, `LM_HEAD_SPLIT=0.00`, `DRAFT_N=7`, `ADAPT=4`, `SAM_MAX=0`, `VOCAB=engine/profiles/vocab-64k.bin`, `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`.
+- `CTX=102400`, `BATCH=2048`, `UBATCH=2048`, `EXPERT_CACHE=2250`, `KV_K=q8_0`, `KV_V=q4_0`, `CPU_SHARE=0.91`, `LM_HEAD_SPLIT=0.00`, `DRAFT_N=7`, `ADAPT=4`, `SAM_MAX=0`, `VOCAB=engine/profiles/vocab-64k.bin`, `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`.
 
 Active Gemma 4 defaults in `deploy/gemma.env`:
-- `CTX=4096`, `BATCH=256`, `EXPERT_CACHE=3980`, `KV=f16`, `CPU_SHARE=0.98`, `DRAFT=5`, `ADAPT=2`, `ADAPT_CONF=0.83`, `VOCAB=engine/profiles/gvocab-64k-koen.bin` (100% Korean + top 58K English/ASCII, `68 MiB` VRAM), `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`.
+- `CTX=4096`, `BATCH=256`, `EXPERT_CACHE=3980`, `KV=f16`, `CPU_SHARE=0.98`, `DRAFT=6`, `ADAPT=2`, `ADAPT_CONF=0.83`, `VOCAB=engine/profiles/gvocab-64k-koen.bin` (100% Korean + top 58K English/ASCII, `68 MiB` VRAM), `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`, `LLAMA_MOE_CACHE_SKIP_ZERO=2` (required on Gemma 4 for per-expert weight scales so GPU-resident `slot_map_dev` / `ASYNC_STEP=1` actually activates).
 - Do NOT enable `LLAMA_EXPERT_PREFETCH=1` on Gemma 4: 2 prefetch slots (~550 MiB) + `BATCH=512` force cutting `EXPERT_CACHE` to `3000`, trading `+65 t/s` on rare 1.4K prefill for `-20 tok/s` decode and `+5 ms` keystroke latency.
 
 ### Already Benchmarked & Rejected (Do Not Re-Enable Without New Evidence)
@@ -99,8 +99,10 @@ Active Gemma 4 defaults in `deploy/gemma.env`:
 - `SAM_MAX=8/12` (suffix automaton lookup): lost `-9.7 tok/s` mean (and `-36 tok/s` on 12K-ctx review); keep `SAM_MAX=0`.
 - `LM_HEAD_SPLIT=0.14`: slower than `0.00` (pure-GPU LM head) across every gear `G1–G7` (`+0.23` to `+0.68 ms/step`) once `MMQ_FEW` + multi-token decode are active.
 - `GGML_CUDA_MMQ_FEW_ID_MIN=4` / overriding dense `MMQ_FEW` thresholds: regressed live 7-task mean by `-3.7 tok/s` vs stock SM120 defaults.
+- `GGML_CUDA_MMVQ_MAX_Q4K` (`≠5`) / `GGML_CUDA_MMVQ_MAX_Q6K` (`≠7`): `Q6K < 7` regressed `G4`/`G6` by `+0.25–0.42 ms/step`, `Q6K=8` tied `7`, and `Q4K=8` was noise/slightly slower head-to-head (`G5` `24.83` vs `24.82`, `G7` `29.15` vs `29.06 ms/step`); keep stock SM120 defaults (`5`/`7`).
 - `LLAMA_MTP_ADAPT=1` (EMA) / `ADAPT=3` (MLE gear): lagged token entropy shifts (`-10.5 tok/s` vs `ADAPT=2`, `-14.8 tok/s` vs `ADAPT=4`).
 - `LLAMA_MTP_ADAPT_MRAC > 0` on `ADAPT=4`: even with Wald-unbiased innovation (`a - pred_acc`), adding integral gain on `p_cal` regressed `150.48 → 148.28 tok/s` because `0.22 + 0.77 * q_j` is already well-calibrated at `T=1.0`.
+- `LLAMA_MTP_ADAPT_KAPPA ≠ 1.00` on `ADAPT=4`: thermally paced sweep (`0.85–1.30`) showed `1.00` wins `T=1.0` Think (`146.6 tok/s`), `12K` ctx (`136.5 tok/s`), and peak CRUD (`201.9 tok/s`); higher `kappa` (`1.30`) only traded `-9 tok/s` on `12K` ctx and `-5 to -9 tok/s` on CRUD for `+4 tok/s` on `T=0.6` prose.
 
 ---
 

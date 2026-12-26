@@ -24,7 +24,7 @@ All Qwen4 numbers measured on the RTX 5070 Laptop (8 GB) + Ryzen AI 9 HX 370 at 
 | **Decode step latency** | `23.8 – 28.0 ms/step` | **`12.6 – 15.5 ms/step`** (`G1–G2`) | Pure code/kernel speedup accounts for ~`1.51×` per step on identical weights |
 | **Long-context decode (45K–75K)** | — | **`128 – 162 tok/s`** | Sustained 75.5K-token single turn at `131.2 tok/s` avg (`162.4 tok/s` in code phase), `7,665 MiB` peak VRAM |
 | **Prefill (4K–43K tokens)** | `1,150 – 1,222 tok/s` | **`1,930 – 2,250 tok/s`** | `1.65–1.98×` via chunked QSA, zero-`im2col` PLE, `UBATCH=2048`, and async expert prefetch |
-| **Gemma 4 26B translation** | — | **`~24 ms`** median keystroke TTFT / **`136–147 tok/s`** decode | `4K` context, `gvocab-64k-koen.bin` (100% KO / 97.5% EN) + `ADAPT=2` `G1–G5` |
+| **Gemma 4 26B translation** | — | **`~24 ms`** median keystroke TTFT / **`145–178 tok/s`** decode | `4K` context, `gvocab-64k-koen.bin` (100% KO / 97.5% EN), `SKIP_ZERO=2` (`ASYNC_STEP`), `ADAPT=2` `G1–G6` (`194–223 ms` median `tl` done) |
 
 ---
 
