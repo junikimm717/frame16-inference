@@ -395,7 +395,7 @@ index f19bd27c4..2d67bf827 100644
  std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sampler * gsmpl, struct llama_context * ctx, const llama_tokens & draft, bool grammar_first = false);
  
 diff --git a/common/speculative.cpp b/common/speculative.cpp
-index db54aef53..dcad4affe 100644
+index db54aef53..5560d4ad7 100644
 --- a/common/speculative.cpp
 +++ b/common/speculative.cpp
 @@ -30,15 +30,55 @@
@@ -458,7 +458,7 @@ index db54aef53..dcad4affe 100644
      if (cfg.size() != smpls.size()) {
          const size_t n_old = cfg.size();
          cfg.resize(smpls.size());
-@@ -50,21 +90,44 @@ static void spec_retune(
+@@ -50,21 +90,59 @@ static void spec_retune(
      }
  
      auto & cur = cfg[seq_id];
@@ -486,6 +486,17 @@ index db54aef53..dcad4affe 100644
 +    cur.penalty_repeat  = eff_pen_rep;
 +    cur.penalty_freq    = eff_pen_frq;
 +    cur.penalty_present = eff_pen_prs;
++
++    static const float dft_temp_scale = [] {
++        const char * e = getenv("LLAMA_MTP_DRAFT_TEMP_SCALE");
++        const float v = (e && *e) ? (float) atof(e) : 1.0f;
++        return (v >= 0.35f && v <= 1.50f) ? v : 1.0f;
++    }();
++    static const float dft_min_p = [] {
++        const char * e = getenv("LLAMA_MTP_DRAFT_MIN_P");
++        const float v = (e && *e) ? (float) atof(e) : 0.0f;
++        return (v >= 0.0f && v <= 0.50f) ? v : 0.0f;
++    }();
  
      common_params_sampling sparams;
 -    sparams.no_perf  = false;
@@ -493,7 +504,8 @@ index db54aef53..dcad4affe 100644
 -    sparams.temp     = cur.temp;
 +    sparams.no_perf         = false;
 +    sparams.top_k           = 10;
-+    sparams.temp            = cur.temp;
++    sparams.min_p           = dft_min_p;
++    sparams.temp            = (cur.temp > 0.0f && dft_temp_scale != 1.0f) ? (cur.temp * dft_temp_scale) : cur.temp;
 +    sparams.penalty_last_n  = cur.penalty_last_n;
 +    sparams.penalty_repeat  = cur.penalty_repeat;
 +    sparams.penalty_freq    = cur.penalty_freq;
@@ -508,11 +520,14 @@ index db54aef53..dcad4affe 100644
 +        sparams.samplers.push_back(COMMON_SAMPLER_TYPE_PENALTIES);
 +    }
 +    sparams.samplers.push_back(COMMON_SAMPLER_TYPE_TOP_K);
++    if (dft_min_p > 0.0f) {
++        sparams.samplers.push_back(COMMON_SAMPLER_TYPE_MIN_P);
++    }
 +    sparams.samplers.push_back(COMMON_SAMPLER_TYPE_TEMPERATURE);
  
      smpls[seq_id].reset(common_sampler_init(model, sparams));
  }
-@@ -212,6 +275,16 @@ struct common_speculative_impl {
+@@ -212,6 +290,16 @@ struct common_speculative_impl {
  
      virtual void accept(llama_seq_id seq_id, uint16_t n_accepted, bool is_other) = 0;
  
@@ -529,7 +544,7 @@ index db54aef53..dcad4affe 100644
      // (optional) serialize/restore per-seq internal state (e.g. eagle3's deferred boundary).
      virtual bool get_state(llama_seq_id /*seq_id*/, std::vector<uint8_t> & /*data*/) const { return false; }
      virtual void set_state(llama_seq_id /*seq_id*/, const std::vector<uint8_t> & /*data*/) {}
-@@ -374,7 +447,8 @@ struct common_speculative_impl_draft_simple : public common_speculative_impl {
+@@ -374,7 +462,8 @@ struct common_speculative_impl_draft_simple : public common_speculative_impl {
  
              // result_q is only set when the caller wants rejection, so it also gates the retune
              if (dp.result_q) {
@@ -539,7 +554,7 @@ index db54aef53..dcad4affe 100644
              }
  
              // a reset reseeds the chain, which breaks probabilistic drafting
-@@ -583,11 +657,12 @@ struct common_speculative_impl_draft_eagle3 : public common_speculative_impl {
+@@ -583,11 +672,12 @@ struct common_speculative_impl_draft_eagle3 : public common_speculative_impl {
          }
  
          // offload draft sampling to the backend
@@ -555,7 +570,7 @@ index db54aef53..dcad4affe 100644
  
                  if (!llama_set_sampler(ctx_dft, seq_id, chain)) {
                      SPC_WRN("backend offload failed for seq_id=%d; using CPU sampler\n", (int) seq_id);
-@@ -1956,6 +2031,8 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -1956,6 +2046,8 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
      // Row 0 corresponds to the sampled token, row N to the Nth accepted draft token.
      std::vector<std::vector<float>> verify_h;
      std::vector<int32_t> verify_h_rows;
@@ -564,14 +579,14 @@ index db54aef53..dcad4affe 100644
  
      std::vector<int>                i_last;
      std::vector<std::vector<float>> chain_h;
-@@ -1967,6 +2044,69 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -1967,6 +2059,69 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
      int32_t n_batch_tgt = 0;
      std::vector<int32_t> verify_row0; // [n_seq] device row of the first verify row, see verify_h_rows
  
 +    // LLAMA_MTP_MERGE=1 (one sequence, device rows): process() after a verified draft [x, d_1, ..., d_k] does not decode.
 +    // x is in the draft KV already (draft() evaluated it with the same h row), and accepted d_1..d_acc are added by the next
 +    // draft() together with the new token, eliminating the separate process() catch-up decode on every round for any n_max.
-+    static constexpr int32_t MERGE_MAX_DRAFT = 8;
++    static constexpr int32_t MERGE_MAX_DRAFT = 12;
 +    bool        merge        = false;
 +    bool        lazy         = false; // d_1..d_k and the h rows of [x, d_1..d_k] wait for draft() or flush()
 +    int32_t     lazy_acc     = -1;    // 0..lazy_n: drafts accepted, -1: not known
@@ -622,19 +637,19 @@ index db54aef53..dcad4affe 100644
 +    std::vector<int32_t> adapt_last_n;
 +    std::vector<int32_t> adapt_cooldown;
 +    std::vector<int64_t> adapt_last_us;
-+    std::vector<std::array<float, 9>> adapt_t_ms;
++    std::vector<std::array<float, 13>> adapt_t_ms;
 +    // Mode 4 (Cascade Control) per-sequence outer-loop state
 +    std::vector<float>   adapt_gamma;    // MRAC calibration gain on p_cal
 +    std::vector<float>   adapt_tok_ema;  // smoothed (1 + n_accepted) per step
 +    std::vector<float>   adapt_ms_ema;   // smoothed ms per step (lambda = tok_ema / ms_ema)
 +    std::vector<float>   adapt_t_base;   // online base verify latency (ms)
-+    std::vector<std::array<float, 9>> adapt_dt_ms;  // online marginal ms per gear k=1..8
-+    std::vector<std::array<float, 9>> adapt_last_p; // raw p_cal predictions from last draft()
++    std::vector<std::array<float, 13>> adapt_dt_ms;  // online marginal ms per gear k=1..12
++    std::vector<std::array<float, 13>> adapt_last_p; // raw p_cal predictions from last draft()
 +
      common_speculative_impl_draft_mtp(const common_params_speculative & params, uint32_t n_seq)
          : common_speculative_impl(COMMON_SPECULATIVE_TYPE_DRAFT_MTP, n_seq, params.draft.n_max)
          , params(params.draft)
-@@ -2002,11 +2142,12 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2002,11 +2157,12 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
          }
  
          // offload draft sampling to the backend
@@ -650,7 +665,7 @@ index db54aef53..dcad4affe 100644
  
                  if (!llama_set_sampler(ctx_dft, seq_id, chain)) {
                      SPC_WRN("backend offload failed for seq_id=%d; using CPU sampler\n", (int) seq_id);
-@@ -2054,6 +2195,133 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2054,6 +2210,133 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
              }
          }
          SPC_TRC("- target h rows on the device: %s\n", dev_rows ? "yes" : "no");
@@ -706,13 +721,13 @@ index db54aef53..dcad4affe 100644
 +                adapt_last_n.assign(n_seq, 0);
 +                adapt_cooldown.assign(n_seq, 0);
 +                adapt_last_us.assign(n_seq, 0);
-+                adapt_t_ms.assign(n_seq, {10.2f, 12.56f, 14.90f, 17.18f, 20.00f, 22.81f, 24.90f, 26.91f, 29.00f});
++                adapt_t_ms.assign(n_seq, {10.2f, 12.56f, 14.90f, 17.18f, 20.00f, 22.81f, 24.90f, 26.91f, 29.00f, 31.30f, 33.55f, 35.80f, 38.00f});
 +                adapt_gamma.assign(n_seq, 1.0f);
 +                adapt_tok_ema.assign(n_seq, 2.5f);
 +                adapt_ms_ema.assign(n_seq, 16.5f);
 +                adapt_t_base.assign(n_seq, 9.6f);
-+                adapt_dt_ms.assign(n_seq, {0.0f, 2.95f, 2.90f, 2.85f, 3.30f, 3.25f, 2.55f, 2.45f, 2.50f});
-+                adapt_last_p.assign(n_seq, {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f});
++                adapt_dt_ms.assign(n_seq, {0.0f, 2.95f, 2.90f, 2.85f, 3.30f, 3.25f, 2.55f, 2.45f, 2.50f, 2.30f, 2.25f, 2.25f, 2.20f});
++                adapt_last_p.assign(n_seq, {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f});
 +                if (adapt_mode == 1) {
 +                    SPC_INF("- adaptive draft gear-shift (mode=1 ema): on (base=%d -> max=%d, hi=%.2f, lo=%.2f)\n",
 +                            adapt_base, this->params.n_max, (double) adapt_hi, (double) adapt_lo);
@@ -784,7 +799,7 @@ index db54aef53..dcad4affe 100644
      }
  
      ~common_speculative_impl_draft_mtp() override {
-@@ -2077,6 +2345,22 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2077,6 +2360,22 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
      void begin(llama_seq_id seq_id, const llama_tokens & prompt) override {
          // reset here rather than per round, or two identical requests differ
          common_sampler_reset(smpls[seq_id].get());
@@ -807,7 +822,7 @@ index db54aef53..dcad4affe 100644
  
          const int32_t N = (int32_t) prompt.size();
          if (N <= 0) {
-@@ -2124,6 +2408,65 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2124,6 +2423,65 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
          auto * ctx_tgt = this->params.ctx_tgt;
          auto * ctx_dft = this->params.ctx_dft;
  
@@ -873,7 +888,7 @@ index db54aef53..dcad4affe 100644
          const size_t row_bytes = (size_t) n_embd * sizeof(float);
  
          // if kv is shared with target (e.g Gemma4), then we can skip this catch-up decode
-@@ -2239,6 +2582,18 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2239,6 +2597,18 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
                      verify_h[seq_id].data() + (size_t) (h_rows - 1) * n_embd, row_bytes);
          }
  
@@ -892,7 +907,7 @@ index db54aef53..dcad4affe 100644
          return true;
      }
  
-@@ -2247,6 +2602,8 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2247,6 +2617,8 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
  
          batch.clear();
  
@@ -901,7 +916,7 @@ index db54aef53..dcad4affe 100644
          // keep track of which sequences are still drafting
          int n_drafting = 0;
          std::vector<bool> drafting(n_seq);
-@@ -2267,7 +2624,8 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2267,7 +2639,8 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
  
              // result_q is only set when the caller wants rejection, so it also gates the retune
              if (dp.result_q) {
@@ -911,7 +926,7 @@ index db54aef53..dcad4affe 100644
              }
  
              // a reset reseeds the chain, which breaks probabilistic drafting
-@@ -2275,6 +2633,26 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2275,6 +2648,26 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
                  common_sampler_reset(smpls[seq_id].get());
              }
  
@@ -938,7 +953,7 @@ index db54aef53..dcad4affe 100644
              const int32_t idx = batch.add(dp.id_last, dp.pos0, seq_id, true);
              batch.set_embd_state(idx, { pending_h[seq_id].data(), 1, (size_t) n_embd });
  
-@@ -2286,6 +2664,7 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2286,6 +2679,7 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
          }
  
          int i = 0;
@@ -946,7 +961,7 @@ index db54aef53..dcad4affe 100644
  
          while (n_drafting > 0) {
              // each step decodes under a different head, i.e. a different decoder layer, and
-@@ -2309,6 +2688,14 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2309,6 +2703,14 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
                  SPC_ERR("llama_process[%d] returned %d\n", i, ret);
                  break;
              }
@@ -961,7 +976,7 @@ index db54aef53..dcad4affe 100644
  
              // rebuild the batch for the next step: the growing-KV paths re-add only the
              // new token (the KV already holds the prefix), while chained heads re-add the
-@@ -2344,18 +2731,309 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2344,18 +2746,328 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
                      continue;
                  }
  
@@ -1192,8 +1207,27 @@ index db54aef53..dcad4affe 100644
 +                    seq_n_max = std::min<int32_t>(seq_n_max, 6);
 +                }
 +                if (adapt_mode == 2 || adapt_mode == 4) {
++                    static const float dft_temp_scale = [] {
++                        const char * e = getenv("LLAMA_MTP_DRAFT_TEMP_SCALE");
++                        const float v = (e && *e) ? (float) atof(e) : 1.0f;
++                        return (v >= 0.35f && v <= 1.50f) ? v : 1.0f;
++                    }();
 +                    float qp = cur_p->size > 0 ? cur_p->data[0].p : 0.0f;
-+                    if (cur_p->size > 0 && cur_p->data[0].id != id) {
++                    if (dp.result_q && dft_temp_scale != 1.0f && cur_p->size > 0) {
++                        // Un-sharpen q'(id) back to native-T q(id) so ADAPT=4 calibration stays exact
++                        float z = 0.0f;
++                        float num = 0.0f;
++                        for (size_t c = 0; c < cur_p->size; ++c) {
++                            const float w = cur_p->data[c].p > 0.0f ? std::pow(cur_p->data[c].p, dft_temp_scale) : 0.0f;
++                            z += w;
++                            if (cur_p->data[c].id == id) {
++                                num = w;
++                            }
++                        }
++                        if (z > 0.0f) {
++                            qp = num / z;
++                        }
++                    } else if (cur_p->size > 0 && cur_p->data[0].id != id) {
 +                        for (size_t c = 1; c < cur_p->size; ++c) {
 +                            if (cur_p->data[c].id == id) {
 +                                qp = cur_p->data[c].p;
@@ -1212,7 +1246,7 @@ index db54aef53..dcad4affe 100644
 +                    }
 +                    if (adapt_mode == 4) {
 +                        const int32_t k_now = (int32_t) result.size();
-+                        if (k_now >= 1 && k_now <= 8) {
++                        if (k_now >= 1 && k_now <= 12) {
 +                            adapt_last_p[seq_id][k_now - 1] = p_raw;
 +                        }
 +                    }
@@ -1240,7 +1274,7 @@ index db54aef53..dcad4affe 100644
 +                            const float lambda = std::max(0.02f, std::min(0.45f,
 +                                    adapt_tok_ema[seq_id] / std::max(4.0f, adapt_ms_ema[seq_id])));
 +                            const auto & dtm = adapt_dt_ms[seq_id];
-+                            const int32_t rem = std::min<int32_t>(params.n_max, 8) - k_now;
++                            const int32_t rem = std::min<int32_t>(params.n_max, 12) - k_now;
 +                            bool should_continue = false;
 +                            if (rem > 0) {
 +                                if (adapt_mpc) {
@@ -1274,7 +1308,7 @@ index db54aef53..dcad4affe 100644
                      drafting[seq_id] = false;
                      n_drafting--;
                      continue;
-@@ -2405,14 +3083,132 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2405,14 +3117,132 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
              if (dp.result->size() < (size_t) params.n_min) {
                  dp.result->clear();
              }
@@ -1302,7 +1336,7 @@ index db54aef53..dcad4affe 100644
 +            }
 +            adapt_last_n[seq_id] = 0;
 +        } else if (adapt_mode == 4 && !is_other && adapt_last_n[seq_id] > 0) {
-+            const int32_t k = std::min<int32_t>(adapt_last_n[seq_id], 8);
++            const int32_t k = std::min<int32_t>(adapt_last_n[seq_id], 12);
 +            const int32_t a = std::min<int32_t>((int32_t) n_accepted, k);
 +            const int32_t trials = std::min<int32_t>(a + 1, k);
 +
@@ -1347,7 +1381,7 @@ index db54aef53..dcad4affe 100644
 +            adapt_last_us[seq_id] = now_us;
 +            adapt_last_n[seq_id] = 0;
 +        } else if (adapt_mode == 3 && !is_other && adapt_last_n[seq_id] > 0) {
-+            const int32_t k = std::min<int32_t>(adapt_last_n[seq_id], 8);
++            const int32_t k = std::min<int32_t>(adapt_last_n[seq_id], 12);
 +            const int32_t a = std::min<int32_t>((int32_t) n_accepted, k);
 +            const int32_t trials = std::min<int32_t>(a + 1, k);
 +            adapt_acc_ema[seq_id] = 0.84f * adapt_acc_ema[seq_id] + (float) a;
@@ -1408,7 +1442,7 @@ index db54aef53..dcad4affe 100644
          const int32_t n_rows = verify_h_rows[seq_id];
          if (n_rows <= 0) {
              return;
-@@ -2430,6 +3226,38 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+@@ -2430,6 +3260,38 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
          std::memcpy(pending_h[seq_id].data(), verify_h[seq_id].data() + (size_t) i_h * n_embd, row_bytes);
      }
  
@@ -1447,7 +1481,7 @@ index db54aef53..dcad4affe 100644
      bool get_state(llama_seq_id seq_id, std::vector<uint8_t> & data) const override {
          if (seq_id < 0 || seq_id >= (llama_seq_id) n_seq) {
              return false;
-@@ -2729,6 +3557,238 @@ struct common_speculative_impl_ngram_mod : public common_speculative_impl {
+@@ -2729,6 +3591,238 @@ struct common_speculative_impl_ngram_mod : public common_speculative_impl {
      }
  };
  
@@ -1686,7 +1720,7 @@ index db54aef53..dcad4affe 100644
  struct common_speculative_impl_ngram_cache : public common_speculative_impl {
      common_params_speculative_ngram_cache params;
  
-@@ -3056,6 +4116,10 @@ int32_t common_speculative_n_max(const common_params_speculative * spec) {
+@@ -3056,6 +4150,10 @@ int32_t common_speculative_n_max(const common_params_speculative * spec) {
          }
      }
  
@@ -1697,7 +1731,7 @@ index db54aef53..dcad4affe 100644
      return n_max;
  }
  
-@@ -3070,6 +4134,10 @@ int32_t common_speculative_n_max(const common_speculative * spec) {
+@@ -3070,6 +4168,10 @@ int32_t common_speculative_n_max(const common_speculative * spec) {
          n_max = std::max(n_max, std::max(0, impl->n_max));
      }
  
@@ -1708,7 +1742,7 @@ index db54aef53..dcad4affe 100644
      return n_max;
  }
  
-@@ -3188,7 +4256,8 @@ common_params common_base_params_to_speculative(const common_params & params) {
+@@ -3188,7 +4290,8 @@ common_params common_base_params_to_speculative(const common_params & params) {
  
      result.cache_type_k  = params_spec.cache_type_k;
      result.cache_type_v  = params_spec.cache_type_v;
@@ -1718,7 +1752,7 @@ index db54aef53..dcad4affe 100644
      result.n_outputs_max_per_seq = 1;
  
      if (params_spec.n_ubatch > 0) {
-@@ -3245,6 +4314,11 @@ common_speculative_init_result::common_speculative_init_result(
+@@ -3245,6 +4348,11 @@ common_speculative_init_result::common_speculative_init_result(
  
      if (spec_mtp) {
          cparams.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
@@ -1730,7 +1764,7 @@ index db54aef53..dcad4affe 100644
      }
  
      // the draft context holds as many tokens per sequence as the target context
-@@ -3359,6 +4433,10 @@ common_speculative * common_speculative_init(common_params_speculative & params,
+@@ -3359,6 +4467,10 @@ common_speculative * common_speculative_init(common_params_speculative & params,
  
      std::vector<std::unique_ptr<common_speculative_impl>> impls = {};
  
@@ -1741,7 +1775,7 @@ index db54aef53..dcad4affe 100644
      for (const common_speculative_config & config : configs) {
          switch (config.type) {
              case COMMON_SPECULATIVE_TYPE_NONE:
-@@ -3651,7 +4729,34 @@ void common_speculative_draft(common_speculative * spec) {
+@@ -3651,7 +4763,34 @@ void common_speculative_draft(common_speculative * spec) {
      }
  }
  
@@ -1776,7 +1810,7 @@ index db54aef53..dcad4affe 100644
      common_speculative_impl * impl = spec->impl_last[seq_id];
  
      if (impl == nullptr) {
-@@ -3675,20 +4780,22 @@ void common_speculative_accept(common_speculative * spec, llama_seq_id seq_id, u
+@@ -3675,20 +4814,22 @@ void common_speculative_accept(common_speculative * spec, llama_seq_id seq_id, u
              impl->n_acc_tokens += n_accepted;
          }
  
@@ -7516,7 +7550,7 @@ index 893602b1f..27e7bbe8c 100644
      LLAMA_API bool llama_model_is_diffusion(const struct llama_model * model);
  
 diff --git a/src/llama-context.cpp b/src/llama-context.cpp
-index 4485e4436..e2062094f 100644
+index 4485e4436..809a40454 100644
 --- a/src/llama-context.cpp
 +++ b/src/llama-context.cpp
 @@ -439,9 +439,9 @@ llama_context::llama_context(
@@ -7678,21 +7712,21 @@ index 4485e4436..e2062094f 100644
 +    static const bool multi_sched_env = [] { const char * e = getenv("LLAMA_MTP_MULTI_SCHED"); return e && atoi(e) != 0; }();
 +    static const bool tgt_multi_env   = [] { const char * e = getenv("LLAMA_TGT_MULTI_SCHED"); return e && atoi(e) != 0; }();
 +    const bool use_multi_dft = multi_sched_env && cparams.ctx_state_src != nullptr && !moe_cache &&
-+                               n_outputs > 0 && ubatch.n_tokens >= 1 && ubatch.n_tokens <= 8 &&
++                               n_outputs > 0 && ubatch.n_tokens >= 1 && ubatch.n_tokens <= 12 &&
 +                               (ubatch.n_seqs == 1 || (ubatch.n_seqs == 2 && ubatch.n_tokens == 2 && ubatch.embd_state != nullptr));
 +    const bool is_sym_tree = ubatch.equal_seqs() && ubatch.n_seqs == 2 && ubatch.n_seq_tokens >= 2 && ubatch.n_seq_tokens <= 4;
 +    const bool is_lin_or_asym = (ubatch.n_seqs == 1) || (!ubatch.equal_seqs() && ubatch.n_seqs_unq <= 2);
 +    const bool use_multi_tgt = tgt_multi_env && cparams.ctx_state_src == nullptr && moe_cache != nullptr &&
-+                               n_outputs > 0 && ubatch.n_tokens >= 2 && ubatch.n_tokens <= 8 &&
++                               n_outputs > 0 && ubatch.n_tokens >= 2 && ubatch.n_tokens <= 12 &&
 +                               (is_lin_or_asym || is_sym_tree);
 +    const bool use_multi = use_multi_dft || use_multi_tgt;
 +    int multi_slot = -1;
 +    llm_graph_result * res = nullptr;
 +    if (use_multi) {
 +        if (use_multi_dft) {
-+            multi_slot = ubatch.n_seqs == 2 ? 17 : ((ubatch.embd_state != nullptr ? 8 : 0) + (int) ubatch.n_tokens);
++            multi_slot = ubatch.n_seqs == 2 ? 27 : ((ubatch.embd_state != nullptr ? 12 : 0) + (int) ubatch.n_tokens);
 +        } else {
-+            multi_slot = is_sym_tree ? (8 + (int) ubatch.n_seq_tokens) : (int) ubatch.n_tokens;
++            multi_slot = is_sym_tree ? (12 + (int) ubatch.n_seq_tokens) : (int) ubatch.n_tokens;
 +        }
 +        select_sched_slot(multi_slot);
 +        if (!gf_res_prev[multi_slot]) {
@@ -8381,7 +8415,7 @@ index 4485e4436..e2062094f 100644
      // TODO: copy only the experts needed by each pass (see #32807 and #32809).
      if (lctx->model.arch == LLM_ARCH_INKLING2_LOOP) {
 diff --git a/src/llama-context.h b/src/llama-context.h
-index e7ababe51..1c1eea8fd 100644
+index e7ababe51..096a2b03b 100644
 --- a/src/llama-context.h
 +++ b/src/llama-context.h
 @@ -14,6 +14,11 @@
@@ -8506,18 +8540,18 @@ index e7ababe51..1c1eea8fd 100644
  
 -    // Separate arenas give batches with and without outputs distinct CUDA graph cache keys.
 -    std::array<llm_graph_result_ptr, 2> gf_res_prev;
-+    // Separate arenas give distinct CUDA graph cache keys (0: no outputs, 1..24: small n_tokens with outputs, 25: large).
-+    std::array<llm_graph_result_ptr, 26> gf_res_prev;
++    // Separate arenas give distinct CUDA graph cache keys (0: no outputs, 1..24: small n_tokens with outputs, 25: large, 26..27: multi-sched).
++    std::array<llm_graph_result_ptr, 28> gf_res_prev;
      llm_graph_result_ptr gf_res_reserve;
  
      llm_graph_result * gf_res_prev_active = nullptr;
  
 +    // LLAMA_MTP_MULTI_SCHED=1 / LLAMA_TGT_MULTI_SCHED=1: dedicated schedulers for decode shapes
-+    // so alternating (n_tokens=1..8, embd_row vs embd_state) hits 100% graph & CUDA-graph reuse.
++    // so alternating (n_tokens=1..12, embd_row vs embd_state) hits 100% graph & CUDA-graph reuse.
 +    ggml_backend_sched_ptr                 sched_main;
-+    std::array<ggml_backend_sched_ptr, 18> sched_slots;
-+    std::array<bool, 18>                   gf_res_slot_ready = {};
-+    std::array<uint64_t, 18>               gf_res_slot_buf_gen = {};
++    std::array<ggml_backend_sched_ptr, 28> sched_slots;
++    std::array<bool, 28>                   gf_res_slot_ready = {};
++    std::array<uint64_t, 28>               gf_res_slot_buf_gen = {};
 +    uint64_t                               gf_res_main_buf_gen = 0;
 +    int                                    sched_active_slot = -1;
 +    bool                                   sched_synced = false;
