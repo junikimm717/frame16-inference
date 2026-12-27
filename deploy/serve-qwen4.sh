@@ -8,7 +8,7 @@ LOG="${LOG:-$ROOT/framechat/qwen4.log}"
 
 # Apply preset defaults before sourcing qwen4.env (caller env overrides still win)
 case "$MODE" in
-  100k) : "${CTX:=102400}" "${UBATCH:=2048}" "${EXPERT_CACHE:=2250}" ;;
+  100k) : "${CTX:=102400}" "${UBATCH:=2048}" "${EXPERT_CACHE:=2050}" ;;
   64k)  : "${CTX:=65536}"  "${UBATCH:=2048}" "${EXPERT_CACHE:=2600}" ;;
   code) : "${CTX:=65536}"  "${UBATCH:=2048}" "${EXPERT_CACHE:=2600}" "${SAM_MAX:=3}" ;;
   stop|status|logs) ;;

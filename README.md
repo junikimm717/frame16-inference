@@ -32,7 +32,7 @@ All Qwen4 numbers measured on the RTX 5070 Laptop (8 GB) + Ryzen AI 9 HX 370 at 
 
 - **Chat & Coding — `Qwen4-35B-A3B-Uncensored` (`AD-IQ2_XS`)**
   - Paired with a custom V4 EAGLE-3 multi-token prediction (MTP) draft head (`mtp-Qwen4-35B-A3B-AD-IQ2_XS-Q8_0-v4.gguf`, ~1.9 GB) and a 64K frequent-token draft vocab shortlist.
-  - Configured for **100K context** (`q8_0` K / `q4_0` V, `UBATCH=2048`, `2,250 MiB` GPU MoE cache) with dynamic per-step speculative drafting (`G1–G7`, 2–8 tokens/step).
+  - Configured for **100K context** (`q8_0` K / `q4_0` V, `UBATCH=2048`, `2,050 MiB` GPU MoE cache) with dynamic per-step speculative drafting (`G1–G7`, 2–8 tokens/step).
   - Served through `framechat` (Go WebSocket/SSE proxy + Preact web UI with live telemetry and D3 turn charts) and a custom-configured **Pi** terminal coding agent (`client/pi`).
 
 - **KO↔EN Translation — `Gemma 4 26B-A4B-it` (`UD-Q4_K_M`)**
