@@ -88,7 +88,8 @@ Keep all engine optimizations gated by environment variables configured in `depl
 ## 4. Runtime Configuration & Verified Dead-Ends
 
 Active Qwen4 defaults in `deploy/qwen4.env`:
-- `CTX=102400`, `BATCH=2048`, `UBATCH=2048`, `EXPERT_CACHE=2250`, `KV_K=q8_0`, `KV_V=q4_0`, `CPU_SHARE=0.91`, `LM_HEAD_SPLIT=0.00`, `DRAFT_N=7`, `ADAPT=4`, `SAM_MAX=0`, `VOCAB=engine/profiles/vocab-64k.bin`, `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`, `LLAMA_MOE_CACHE_M_AWARE=1`, `LLAMA_MOE_CACHE_HALF_LIFE=256`, `LLAMA_MTP_DRAFT_TEMP_SCALE=0.80`.
+- `CTX=102400`, `BATCH=2048`, `UBATCH=2048`, `EXPERT_CACHE=2250`, `KV_K=q8_0`, `KV_V=q4_0`, `CPU_SHARE=0.91`, `LM_HEAD_SPLIT=0.00`, `DRAFT_N=7`, `ADAPT=4`, `SAM_MAX=0`, `VOCAB=engine/profiles/vocab-64k.bin`, `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`, `LLAMA_MOE_CACHE_M_AWARE=1`, `LLAMA_MOE_CACHE_HALF_LIFE=128`, `LLAMA_MTP_DRAFT_TEMP_SCALE=0.80`, `GGML_CUDA_FA_SPARSE_UNION=1`.
+- `GGML_CUDA_FA_SPARSE_UNION=1` (QSA decode at long context): 2-8 token batches gather the union of the selected KV rows once and unpack only those rows of the `q8_0`/`q4_0` cache, instead of unpacking and scanning the whole active cache per layer. Mirrored A/B, corrected for draft length: `-8.0%` ms/step at 30K, `-7.4%` at 70K, no change at 2K, `0 MiB` VRAM. Correctness: `test-backend-ops test -b CUDA0 -o FLASH_ATTN_EXT -p 'n_kv_max=2051'` with the variable set (needs `-DLLAMA_BUILD_TESTS=ON`).
 
 Active Gemma 4 defaults in `deploy/gemma.env`:
 - `CTX=4096`, `BATCH=256`, `EXPERT_CACHE=3980`, `KV=f16`, `CPU_SHARE=0.98`, `DRAFT=6`, `ADAPT=2`, `ADAPT_CONF=0.83`, `VOCAB=engine/profiles/gvocab-64k-koen.bin` (100% Korean + top 58K English/ASCII, `68 MiB` VRAM), `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`, `LLAMA_MOE_CACHE_SKIP_ZERO=2` (required on Gemma 4 for per-expert weight scales so GPU-resident `slot_map_dev` / `ASYNC_STEP=1` actually activates). Optional env-gated `LLAMA_MTP_TREE=1` (`Q1_MAX=0.65`, `Q2_MIN=0.15`) enables asymmetric shared-root 2-branch tree speculation (`+3.0%` on multi-sentence greedy translation at `0 MiB` VRAM, tied on short 1-sentence translations).
@@ -106,6 +107,8 @@ Active Gemma 4 defaults in `deploy/gemma.env`:
 - `LLAMA_MTP_TREE=1` on Qwen4: symmetric 2-seq tree confirmed 59.5% sibling MoE overlap (`4` tree tokens = `15.8–17.4 ms` vs `18.6 ms` linear) and 19–21% branch-1 wins, but lost `-11 tok/s` vs linear `ADAPT=4` due to DeltaNet/PLE `~200 MB/step` recurrent state cloning, duplicate `root`, `+280 MiB` VRAM (`-300` experts), and 2× QSA k-pool scoring.
 - `DRAFT_N=11` (`G8–G11` overdrive) on Qwen4: lost `-18 tok/s` on Code (`173.9 → 155.9 tok/s`, `25.09 ms/st`) and hit 8 GB VRAM OOM at `12K` ctx; `DRAFT_N=7` (`n_tokens <= 8`) is the SM120 `FUSE_NCOLS=8` / `MMVQ` cliff.
 - `LLAMA_MTP_DRAFT_MIN_P > 0` on Qwen4: truncated valid draft support and hurt acceptance vs pure `LLAMA_MTP_DRAFT_TEMP_SCALE=0.80`.
+- `LLAMA_MOE_CACHE_HALF_LIFE=256` / `64` on Qwen4 (vs `128`): mirrored 2x A/B, step time corrected for draft length: `128` was `-2.1% ± 0.7` vs `256` at short ctx (T=0) and `-1.0% ± 1.0` (tied) at 30K ctx (T=1.0). `64` tied `128` at short ctx but not at 30K (`+0.6% ± 1.0` vs `256`) with ~20-30% more uploads.
+- Chasing MoE hit rate with more uploads on Qwen4: `CPU_SHARE=0.60` + `HALF_LIFE=64` reached 79% hits (vs 68%) but was `+3.8%` slower per step (~4x uploads). Offline replay: a learned recency/frequency policy was only marginally better than the current LRU at equal uploads.
 - `LLAMA_MOE_CACHE_M_GPU_MIN=2` on Qwen4: regressed deterministic `G2`/`G5`/`G7` (`+0.46 to +0.64 ms/step`) vs `LLAMA_MOE_CACHE_M_AWARE=1` alone (`M_GPU_MIN=0`), which preserves `CPU_SHARE=0.91`.
 
 ---
