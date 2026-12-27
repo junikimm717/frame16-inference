@@ -88,10 +88,10 @@ Keep all engine optimizations gated by environment variables configured in `depl
 ## 4. Runtime Configuration & Verified Dead-Ends
 
 Active Qwen4 defaults in `deploy/qwen4.env`:
-- `CTX=102400`, `BATCH=2048`, `UBATCH=2048`, `EXPERT_CACHE=2250`, `KV_K=q8_0`, `KV_V=q4_0`, `CPU_SHARE=0.91`, `LM_HEAD_SPLIT=0.00`, `DRAFT_N=7`, `ADAPT=4`, `SAM_MAX=0`, `VOCAB=engine/profiles/vocab-64k.bin`, `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`.
+- `CTX=102400`, `BATCH=2048`, `UBATCH=2048`, `EXPERT_CACHE=2250`, `KV_K=q8_0`, `KV_V=q4_0`, `CPU_SHARE=0.91`, `LM_HEAD_SPLIT=0.00`, `DRAFT_N=7`, `ADAPT=4`, `SAM_MAX=0`, `VOCAB=engine/profiles/vocab-64k.bin`, `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`, `LLAMA_MOE_CACHE_M_AWARE=1`, `LLAMA_MOE_CACHE_HALF_LIFE=256`, `LLAMA_MTP_DRAFT_TEMP_SCALE=0.80`.
 
 Active Gemma 4 defaults in `deploy/gemma.env`:
-- `CTX=4096`, `BATCH=256`, `EXPERT_CACHE=3980`, `KV=f16`, `CPU_SHARE=0.98`, `DRAFT=6`, `ADAPT=2`, `ADAPT_CONF=0.83`, `VOCAB=engine/profiles/gvocab-64k-koen.bin` (100% Korean + top 58K English/ASCII, `68 MiB` VRAM), `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`, `LLAMA_MOE_CACHE_SKIP_ZERO=2` (required on Gemma 4 for per-expert weight scales so GPU-resident `slot_map_dev` / `ASYNC_STEP=1` actually activates).
+- `CTX=4096`, `BATCH=256`, `EXPERT_CACHE=3980`, `KV=f16`, `CPU_SHARE=0.98`, `DRAFT=6`, `ADAPT=2`, `ADAPT_CONF=0.83`, `VOCAB=engine/profiles/gvocab-64k-koen.bin` (100% Korean + top 58K English/ASCII, `68 MiB` VRAM), `GGML_CUDA_FUSE_NCOLS=8`, `LLAMA_MTP_MULTI_SCHED=1`, `LLAMA_TGT_MULTI_SCHED=1`, `LLAMA_MOE_CACHE_SKIP_ZERO=2` (required on Gemma 4 for per-expert weight scales so GPU-resident `slot_map_dev` / `ASYNC_STEP=1` actually activates). Optional env-gated `LLAMA_MTP_TREE=1` (`Q1_MAX=0.65`, `Q2_MIN=0.15`) enables asymmetric shared-root 2-branch tree speculation (`+3.0%` on multi-sentence greedy translation at `0 MiB` VRAM, tied on short 1-sentence translations).
 - Do NOT enable `LLAMA_EXPERT_PREFETCH=1` on Gemma 4: 2 prefetch slots (~550 MiB) + `BATCH=512` force cutting `EXPERT_CACHE` to `3000`, trading `+65 t/s` on rare 1.4K prefill for `-20 tok/s` decode and `+5 ms` keystroke latency.
 
 ### Already Benchmarked & Rejected (Do Not Re-Enable Without New Evidence)
@@ -103,6 +103,10 @@ Active Gemma 4 defaults in `deploy/gemma.env`:
 - `LLAMA_MTP_ADAPT=1` (EMA) / `ADAPT=3` (MLE gear): lagged token entropy shifts (`-10.5 tok/s` vs `ADAPT=2`, `-14.8 tok/s` vs `ADAPT=4`).
 - `LLAMA_MTP_ADAPT_MRAC > 0` on `ADAPT=4`: even with Wald-unbiased innovation (`a - pred_acc`), adding integral gain on `p_cal` regressed `150.48 → 148.28 tok/s` because `0.22 + 0.77 * q_j` is already well-calibrated at `T=1.0`.
 - `LLAMA_MTP_ADAPT_KAPPA ≠ 1.00` on `ADAPT=4`: thermally paced sweep (`0.85–1.30`) showed `1.00` wins `T=1.0` Think (`146.6 tok/s`), `12K` ctx (`136.5 tok/s`), and peak CRUD (`201.9 tok/s`); higher `kappa` (`1.30`) only traded `-9 tok/s` on `12K` ctx and `-5 to -9 tok/s` on CRUD for `+4 tok/s` on `T=0.6` prose.
+- `LLAMA_MTP_TREE=1` on Qwen4: symmetric 2-seq tree confirmed 59.5% sibling MoE overlap (`4` tree tokens = `15.8–17.4 ms` vs `18.6 ms` linear) and 19–21% branch-1 wins, but lost `-11 tok/s` vs linear `ADAPT=4` due to DeltaNet/PLE `~200 MB/step` recurrent state cloning, duplicate `root`, `+280 MiB` VRAM (`-300` experts), and 2× QSA k-pool scoring.
+- `DRAFT_N=11` (`G8–G11` overdrive) on Qwen4: lost `-18 tok/s` on Code (`173.9 → 155.9 tok/s`, `25.09 ms/st`) and hit 8 GB VRAM OOM at `12K` ctx; `DRAFT_N=7` (`n_tokens <= 8`) is the SM120 `FUSE_NCOLS=8` / `MMVQ` cliff.
+- `LLAMA_MTP_DRAFT_MIN_P > 0` on Qwen4: truncated valid draft support and hurt acceptance vs pure `LLAMA_MTP_DRAFT_TEMP_SCALE=0.80`.
+- `LLAMA_MOE_CACHE_M_GPU_MIN=2` on Qwen4: regressed deterministic `G2`/`G5`/`G7` (`+0.46 to +0.64 ms/step`) vs `LLAMA_MOE_CACHE_M_AWARE=1` alone (`M_GPU_MIN=0`), which preserves `CPU_SHARE=0.91`.
 
 ---
 
