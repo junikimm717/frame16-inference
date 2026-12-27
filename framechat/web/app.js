@@ -43,7 +43,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ws
 const STORAGE_KEY = 'framechat-v1';
 const SETTINGS_KEY = 'framechat-settings-v1';
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
-const UI_VERSION = 27;
+const UI_VERSION = 28;
 
 const TEMP_PRESETS = [
   { id: 'balanced', label: 'T=1.0', temp: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.4 },
@@ -70,12 +70,35 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
+const validEffort = e => THINK_LEVELS.some(l => l.id === e);
+const validPreset = p => TEMP_PRESETS.some(t => t.id === p);
+
+// Thinking level and temperature belong to the chat. `settings` holds the last used pair, which new chats start from.
+function chatPrefs(chat, settings) {
+  return {
+    effort: validEffort(chat?.effort) ? chat.effort : settings.effort,
+    preset: validPreset(chat?.preset) ? chat.preset : (validPreset(settings.preset) ? settings.preset : TEMP_PRESETS[0].id),
+  };
+}
+
+function makeChat(prefs, extra) {
+  return { id: uid(), title: 'New chat', messages: [], updatedAt: Date.now(), effort: prefs.effort, preset: prefs.preset, ...extra };
+}
+
 function loadChats() {
+  const settings = loadSettings();
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(raw) && raw.length) return raw;
+    if (Array.isArray(raw) && raw.length) {
+      // chats saved before v28 have no settings of their own: use the level of their last reply
+      return raw.map(c => {
+        if (validEffort(c.effort) && validPreset(c.preset)) return c;
+        const last = (c.messages || []).findLast(m => m.role === 'assistant' && validEffort(m.thinkEffort));
+        return { ...c, ...chatPrefs({ effort: c.effort || last?.thinkEffort, preset: c.preset }, settings) };
+      });
+    }
   } catch {}
-  return [{ id: uid(), title: 'New chat', messages: [], updatedAt: Date.now() }];
+  return [makeChat(chatPrefs(null, settings))];
 }
 
 function loadSettings() {
@@ -782,6 +805,7 @@ function App() {
 
   const isTemp = tempChat != null;
   const activeChat = tempChat || chats.find(c => c.id === activeId) || chats[0];
+  const prefs = chatPrefs(activeChat, settings);
 
   // Persist non-temporary chats ONLY when idle (never run synchronous JSON.stringify + localStorage during 30fps streaming!)
   useEffect(() => {
@@ -1027,7 +1051,7 @@ function App() {
   const newChat = () => {
     if (streaming && acRef.current) acRef.current.abort();
     setTempChat(null);
-    const c = { id: uid(), title: 'New chat', messages: [], updatedAt: Date.now() };
+    const c = makeChat(prefs);
     setChats(prev => [c, ...prev]);
     setActiveId(c.id);
     setSidebarOpen(false);
@@ -1039,7 +1063,7 @@ function App() {
     if (tempChat) {
       setTempChat(null);
     } else {
-      setTempChat({ id: 'tmp-' + uid(), temp: true, title: 'Temporary chat', messages: [], updatedAt: Date.now() });
+      setTempChat(makeChat(prefs, { id: 'tmp-' + uid(), temp: true, title: 'Temporary chat' }));
       setSidebarOpen(false);
     }
     if (!IS_TOUCH) setTimeout(() => inputRef.current?.focus(), 50);
@@ -1047,7 +1071,7 @@ function App() {
 
   const clearTempChat = () => {
     if (streaming && acRef.current) acRef.current.abort();
-    setTempChat({ id: 'tmp-' + uid(), temp: true, title: 'Temporary chat', messages: [], updatedAt: Date.now() });
+    setTempChat(makeChat(prefs, { id: 'tmp-' + uid(), temp: true, title: 'Temporary chat' }));
     if (!IS_TOUCH) setTimeout(() => inputRef.current?.focus(), 50);
   };
 
@@ -1057,7 +1081,7 @@ function App() {
     setChats(prev => {
       const next = prev.filter(c => c.id !== id);
       if (!next.length) {
-        const fresh = { id: uid(), title: 'New chat', messages: [], updatedAt: Date.now() };
+        const fresh = makeChat(prefs);
         setActiveId(fresh.id);
         return [fresh];
       }
@@ -1070,14 +1094,13 @@ function App() {
     if (acRef.current) acRef.current.abort();
   };
 
-  const runCompletion = async (chatId, history) => {
+  const runCompletion = async (chatId, history, { effort, preset: presetId }) => {
     const ac = new AbortController();
     acRef.current = ac;
     setStreaming(true);
     stickBottomRef.current = true;
 
     const aId = uid();
-    const effort = settings.effort || (settings.thinking === false ? 'off' : 'high');
     updateChat(chatId, c => ({
       ...c,
       updatedAt: Date.now(),
@@ -1093,7 +1116,7 @@ function App() {
       }],
     }));
 
-    const preset = TEMP_PRESETS.find(p => p.id === settings.preset) || TEMP_PRESETS[0];
+    const preset = TEMP_PRESETS.find(p => p.id === presetId) || TEMP_PRESETS[0];
     const apiMessages = [];
     if (settings.systemPrompt.trim()) {
       apiMessages.push({ role: 'system', content: settings.systemPrompt.trim() });
@@ -1442,7 +1465,7 @@ function App() {
     const nextHist = [...activeChat.messages, uMsg];
     const nextTitle = activeChat.messages.length === 0 ? text.slice(0, 42) : activeChat.title;
     updateChat(chatId, c => ({ ...c, title: nextTitle, messages: nextHist, updatedAt: Date.now() }));
-    runCompletion(chatId, nextHist);
+    runCompletion(chatId, nextHist, prefs);
   };
 
   const regenerate = () => {
@@ -1450,8 +1473,12 @@ function App() {
     let hist = activeChat.messages.slice();
     if (hist[hist.length - 1].role === 'assistant') hist.pop();
     if (!hist.length) return;
-    runCompletion(activeChat.id, hist);
+    runCompletion(activeChat.id, hist, prefs);
   };
+  // MessageItem is memoized on its message, so it keeps the first handler it gets: hand it a stable one that runs the latest
+  const regenerateRef = useRef(null);
+  regenerateRef.current = regenerate;
+  const onRegenerate = useMemo(() => () => regenerateRef.current(), []);
 
   const onKeyDown = e => {
     if (IS_TOUCH) return; // mobile: Enter inserts newline, tap Send button to send
@@ -1461,21 +1488,23 @@ function App() {
     }
   };
 
+  const setPrefs = next => {
+    updateChat(activeChat.id, c => ({ ...c, ...next }));
+    setSettings(s => ({ ...s, ...next, thinking: next.effort !== 'off' }));
+  };
+
   const cyclePreset = () => {
-    const idx = TEMP_PRESETS.findIndex(p => p.id === settings.preset);
-    const next = TEMP_PRESETS[(idx + 1) % TEMP_PRESETS.length];
-    setSettings(s => ({ ...s, preset: next.id }));
+    const idx = TEMP_PRESETS.findIndex(p => p.id === prefs.preset);
+    setPrefs({ ...prefs, preset: TEMP_PRESETS[(idx + 1) % TEMP_PRESETS.length].id });
   };
 
   const cycleThink = () => {
-    const cur = settings.effort || (settings.thinking === false ? 'off' : 'high');
-    const idx = THINK_LEVELS.findIndex(l => l.id === cur);
-    const next = THINK_LEVELS[(idx + 1) % THINK_LEVELS.length];
-    setSettings(s => ({ ...s, effort: next.id, thinking: next.id !== 'off' }));
+    const idx = THINK_LEVELS.findIndex(l => l.id === prefs.effort);
+    setPrefs({ ...prefs, effort: THINK_LEVELS[(idx + 1) % THINK_LEVELS.length].id });
   };
 
-  const curPreset = TEMP_PRESETS.find(p => p.id === settings.preset) || TEMP_PRESETS[0];
-  const curThink = THINK_LEVELS.find(l => l.id === (settings.effort || (settings.thinking === false ? 'off' : 'high'))) || THINK_LEVELS[2];
+  const curPreset = TEMP_PRESETS.find(p => p.id === prefs.preset);
+  const curThink = THINK_LEVELS.find(l => l.id === prefs.effort);
   const ctxLabel = health.n_ctx ? `${Math.round(health.n_ctx / 1024)}K` : '';
 
   // Compute exact context tokens used in the active chat from the latest assistant stats
@@ -1640,7 +1669,7 @@ function App() {
                 msg=${m}
                 isLast=${i === activeChat.messages.length - 1}
                 streaming=${streaming && i === activeChat.messages.length - 1}
-                onRegenerate=${regenerate}
+                onRegenerate=${onRegenerate}
               />
             `)}
           </div>

@@ -136,7 +136,7 @@ func (s *server) handleStatic(w http.ResponseWriter, r *http.Request) {
 func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	out := map[string]any{"ok": false, "upstream": s.upstream, "ui_version": 27}
+	out := map[string]any{"ok": false, "upstream": s.upstream, "ui_version": 28}
 
 	ctx := r.Context()
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, s.upstream+"/health", nil)
