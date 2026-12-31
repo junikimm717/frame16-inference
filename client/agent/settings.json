@@ -23,7 +23,7 @@
   "extensions": [
     "-builtin:llama.cpp"
   ],
-  "defaultProjectTrust": "always",
+  "defaultProjectTrust": "ask",
   "quietStartup": "header",
   "httpIdleTimeoutMs": 300000,
   "lastChangelogVersion": "1.11.0"

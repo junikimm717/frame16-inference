@@ -32,6 +32,7 @@ cmake --build engine/src/build --target llama-server -j12
 # Tests & syntax checks (run after every code/script change)
 make test                   # Go unit tests (framechat, translate), bash -n, py_compile
 node --check framechat/web/hl.js framechat/web/md.js framechat/web/app.js
+client/agent/extensions/fvm/test.py   # Pi with its tools in a VM; needs fvm 0.2 and /dev/kvm, no GPU
 
 # Deployments (foreground; Ctrl-C cleans up child processes)
 make chat                   # Qwen4 100K (:8080) + framechat (:8092) + telemetry + Cloudflare Tunnel

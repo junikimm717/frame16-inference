@@ -2,6 +2,7 @@
 framechat/.tunnel-token
 client/agent/auth.json
 client/agent/models-store.json
+client/agent/fvm-approved.json
 .env
 *.pem
 *.key

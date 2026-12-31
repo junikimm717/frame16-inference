@@ -60,7 +60,7 @@ Engine changes live in `engine/patches/v14-full.patch` and are gated behind envi
 - `deploy/` — Runtime env configs (`qwen4.env`, `gemma.env`) and stack launchers (`serve-qwen4.sh`, `serve-gemma.sh`, `start-framechat.sh`, `start-bunyuk.sh`).
 - `framechat/` — Zero-dependency Go WebSocket/SSE proxy, Preact web UI (rolling HUD, `G1–G7` gear meter, vendored D3 turn charts, incremental block-cached Markdown/KaTeX renderer), and 10 Hz NVML/CPU telemetry daemon (`telemetry.py`).
 - `translate/` — Go KO↔EN translator (`tl` CLI + WebSocket UI).
-- `client/` — Portable launcher and live perf extension for the Pi coding agent.
+- `client/` — Portable launcher and live perf extension for the Pi coding agent. Its tools run in a VM ([fvm](https://github.com/junikimm717/ultravm)) that follows `/tree` and `/fork`; `/sync` brings your files and the VM together. `pi --no-vm` works without, on this computer.
 - `scripts/` — Host utilities (`battery-guard.sh`, `memguard.sh`, `gpu-lock.sh`).
 - `Makefile` — Entrypoints for building, testing, running, and inspecting telemetry (`make help`).
 
