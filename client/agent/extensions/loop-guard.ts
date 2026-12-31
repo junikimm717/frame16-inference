@@ -3,7 +3,8 @@
  *
  * Prevents local models from burning dozens of turns in read/sed/bash loops:
  *  - Tracks recent tool signatures within an agent run (reset on user prompt or
- *    successful edit/write that mutates workspace state).
+ *    successful edit/write that mutates workspace state, or when Pi compacts the
+ *    conversation, because the model then no longer has the earlier output).
  *  - Blocks the 3rd consecutive identical call, OR the 4th occurrence of an
  *    identical call inside the last 12 calls (catches A->B->C->D->A cycles).
  *  - Escalates to `{ block: true, terminate: true }` after 3 consecutive blocked
@@ -52,6 +53,11 @@ export default function loopGuardExtension(pi: ExtensionAPI) {
 	});
 
 	pi.on("agent_start", () => {
+		resetHistory();
+	});
+
+	// Also happens in the middle of a run. Reading the same thing again is then the only way to get it back.
+	pi.on("session_compact", () => {
 		resetHistory();
 	});
 
@@ -113,7 +119,8 @@ export default function loopGuardExtension(pi: ExtensionAPI) {
 			block: true,
 			reason:
 				`Loop detected: you already ran this exact '${event.toolName}' call ${kind} with no file edits in between. ` +
-				`Do NOT re-run the same read/command — pause, think, and either run your test script, edit a file, or report the blocker to the user.`,
+				`Its output is still above in this conversation: use that. If it was cut off, ask for a smaller part of it, or go on with the next part. ` +
+				`Do NOT re-run the same read/command — otherwise run your test script, edit a file, or report the blocker to the user.`,
 		};
 	});
 
@@ -139,7 +146,7 @@ export default function loopGuardExtension(pi: ExtensionAPI) {
 			}
 			ctx.ui.notify(
 				`Loop guard: ${enabled ? "ON" : "OFF"} · window=${recent.length}/${MAX_WINDOW} · blocked=${totalBlocked} · hard-stops=${totalTerminated}\n` +
-					`Triggers: >${MAX_CONSECUTIVE} consecutive identical calls or >${MAX_IN_WINDOW} in ${MAX_WINDOW} calls (resets on user message or edit/write).`,
+					`Triggers: >${MAX_CONSECUTIVE} consecutive identical calls or >${MAX_IN_WINDOW} in ${MAX_WINDOW} calls (resets on user message, edit/write or compaction).`,
 				"info",
 			);
 		},

@@ -42,7 +42,7 @@ export class ConflictError extends Error {}
 
 export async function findRoot(cwd: string): Promise<string> {
 	const { code, stdout } = await run("git", ["rev-parse", "--show-toplevel"], undefined, cwd);
-	if (code !== 0) throw new Error(`${cwd} is not in a git repository. Run git init first, so that it is clear which files belong to the project`);
+	if (code !== 0) throw new Error(`${cwd} is not in a git repository (to make it one: git init)`);
 	return stdout.toString().replace(/\n$/, "");
 }
 

@@ -32,6 +32,7 @@ class Model(http.server.BaseHTTPRequestHandler):
     """The prompt is a list of tool calls as JSON. Asks for one after the other, and then says "done"."""
 
     prompts = []  # the system prompts it got
+    calls, asked = [], 0  # of the current prompt, for when Pi has compacted it away
 
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -39,8 +40,15 @@ class Model(http.server.BaseHTTPRequestHandler):
         Model.prompts.append(str(messages[0]["content"]))
         last_user = max(i for i, message in enumerate(messages) if message["role"] == "user")
         content = messages[last_user]["content"]
-        calls = json.loads(content if isinstance(content, str) else content[0]["text"])
-        done = sum(message["role"] == "tool" for message in messages[last_user:])
+        try:
+            calls = json.loads(content if isinstance(content, str) else content[0]["text"])
+            done = sum(message["role"] == "tool" for message in messages[last_user:])
+        except ValueError:  # it should summarize, or go on after that
+            calls, done = (Model.calls, Model.asked) if request.get("tools") else ([], 0)
+        else:
+            Model.calls = calls
+        if request.get("tools"):
+            Model.asked = done + 1
         delta, reason = {"content": "done"}, "stop"
         if done < len(calls):
             name, arguments = calls[done]
@@ -396,6 +404,32 @@ def test_nothing_is_left(start):
     equal(pi.checkpoints(), [])
 
 
+def test_full_output(start):
+    """Pi saves long output in a file on this computer, but tells the model to look there."""
+    pi = start()
+    for command in ("seq 5000", "seq 5000; exit 3", "seq 5000; sleep 100"):
+        shown = pi.use(["bash", {"command": command, "timeout": 2}])[0]
+        file = re.search(r"Full output: ([^]]+)]", shown)[1]
+        equal(pi.bash(f"sed -n '1p;$p' {file}; wc -l <{file}"), "1\n5000\n5000")
+        pathlib.Path(file).unlink(missing_ok=True)
+    pi.end()
+
+
+def test_loop_guard(start):
+    pi = start("--no-vm")
+    pi.end()
+    (pi.settings / "extensions/loop-guard.ts").symlink_to(HERE.parent / "loop-guard.ts")
+    pi = start("--no-vm")
+    same = ["bash", {"command": "sed -n 1,2p src/a.txt"}]
+    equal(["Loop detected" in text for text in pi.use(same, same, same)], [False, False, True])
+    # After Pi has compacted the conversation, the model does not have the output any more
+    long = [["bash", {"command": f"head -c 50000 /dev/zero | tr '\\0' x; echo {i}"}] for i in range(8)]
+    answers = pi.use(same, long[0], same, long[1], same, *long[2:], same)
+    assert any(entry["type"] == "compaction" for entry in pi.entries()), "it did not compact"
+    equal(answers[-1], "one\ntwo\n")
+    pi.end()
+
+
 def test_no_vm(start):
     pi = start("--no-vm")
     pi.use(["write", {"path": "x", "content": "x"}])
@@ -420,6 +454,27 @@ def test_vm_that_does_not_start(start):
             assert all("There is no VM" in text and reason in text for text in answer), answer
             equal((pi.project / "x").exists(), False)
             pi.end()
+
+
+def test_no_repository(start):
+    """The user sees why there is no VM: once, and without a stack trace. The model knows it, too."""
+    pi = start("--no-vm")
+    pi.end()
+    shutil.rmtree(pi.project / ".git")
+    pi = start()
+    pi.send(type="prompt", message="[]")
+    events = pi.wait_for("agent_settled")
+    pi.send(type="prompt", message="[]")
+    events += pi.wait_for("agent_settled")
+    answer = pi.ask(type="bash", command="touch x")
+    assert "not in a git repository" in answer["output"] and answer["exitCode"] != 0, answer
+    while not pi.events.empty():
+        events.append(pi.events.get())
+    equal([event for event in events if event["type"] == "extension_error"], [])
+    equal(["not in a git repository" in note for note in pi.notes], [True])
+    assert "tools do not work" in Model.prompts[-1], Model.prompts[-1][-300:]
+    equal((pi.project / "x").exists(), False)
+    pi.end()
 
 
 def test_killed(start):

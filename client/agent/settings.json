@@ -18,7 +18,7 @@
   "compaction": {
     "enabled": true,
     "reserveTokens": 12288,
-    "keepRecentTokens": 24576
+    "keepRecentTokens": 10000
   },
   "extensions": [
     "-builtin:llama.cpp"

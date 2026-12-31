@@ -114,6 +114,7 @@ export default function (pi: ExtensionAPI) {
 	let hasChanged = false; // since the VM was saved
 	let wasUsed = false; // by the model or the user
 	const checkpoints: string[] = []; // made by us
+	let lastProblem: string | undefined; // why there was no VM
 	let unwritten: Saved | undefined; // saved when no entry could be added to the session
 
 	pi.registerFlag("no-vm", { type: "boolean", default: false, description: "Run tools on this computer, not in a VM" });
@@ -155,7 +156,7 @@ export default function (pi: ExtensionAPI) {
 		running ??= start(ctx).catch((error) => {
 			running = undefined;
 			ctx.ui.setStatus("fvm", "VM: none");
-			throw new Error(`There is no VM to work in: ${error.message}. To work on this computer instead: pi --no-vm`);
+			throw new Error(`There is no VM: ${error.message}. To work on this computer instead: pi --no-vm`);
 		});
 		return running;
 	}
@@ -193,8 +194,14 @@ export default function (pi: ExtensionAPI) {
 		}
 	}
 
-	const report = (ctx: ExtensionContext, error: unknown) =>
-		ctx.ui.notify(error instanceof Error ? error.message : String(error), "error");
+	const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+	const report = (ctx: ExtensionContext, error: unknown) => ctx.ui.notify(messageOf(error), "error");
+
+	/** Each prompt tries to start the VM again, but the user does not need to read the same every time. */
+	function reportNoVm(ctx: ExtensionContext, error: unknown): void {
+		if (messageOf(error) !== lastProblem) report(ctx, error);
+		lastProblem = messageOf(error);
+	}
 
 	// ---- tools
 
@@ -214,9 +221,13 @@ export default function (pi: ExtensionAPI) {
 
 	pi.on("user_bash", async (_event, ctx) => {
 		if (isOff()) return undefined;
-		const { vm } = await getRunning(ctx);
-		hasChanged = wasUsed = true;
-		return { operations: bashOperations(vm) };
+		try {
+			const { vm } = await getRunning(ctx);
+			hasChanged = wasUsed = true;
+			return { operations: bashOperations(vm) };
+		} catch (error) {
+			return { result: { output: messageOf(error), exitCode: 1, cancelled: false, truncated: false } };
+		}
 	});
 
 	// ---- the VM follows the conversation
@@ -226,13 +237,21 @@ export default function (pi: ExtensionAPI) {
 		if (event.reason === "fork" && event.previousSessionFile) inheritSyncs(ctx, event.previousSessionFile);
 		await cleanUp().catch(() => {}); // if fvm does not work, start() says why
 		// Not waiting for it: it may have a question for the user, who can only answer when Pi has started
-		void getRunning(ctx).catch((error) => report(ctx, error));
+		void getRunning(ctx).catch((error) => reportNoVm(ctx, error));
 	});
 
 	pi.on("before_agent_start", async (event, ctx) => {
 		if (isOff()) return undefined;
-		const { options } = await getRunning(ctx);
-		await saveHere(ctx);
+		let options: VmOptions;
+		try {
+			({ options } = await getRunning(ctx));
+		} catch (error) {
+			reportNoVm(ctx, error);
+			const problem = `Your tools do not work at the moment. ${messageOf(error)}. If you need them, tell the user this.`;
+			return { systemPrompt: `${event.systemPrompt}\n\n${problem}` };
+		}
+		lastProblem = undefined;
+		await saveHere(ctx).catch((error) => report(ctx, error));
 		const explanation =
 			`Your tools work in a virtual machine of your own, as root. It has a copy of the project at the same path. ` +
 			`${describeNetwork(options)} You may install programs and try things out: nothing in it can harm the user's computer. ` +
@@ -254,7 +273,7 @@ export default function (pi: ExtensionAPI) {
 		if (unwritten) pi.appendEntry(SAVED, unwritten);
 		unwritten = undefined;
 		await stop();
-		await getRunning(ctx).catch((error) => report(ctx, error));
+		await getRunning(ctx).catch((error) => reportNoVm(ctx, error));
 	});
 
 	pi.on("session_shutdown", async (event, ctx) => {

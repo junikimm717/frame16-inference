@@ -1,5 +1,6 @@
 /** Pi's own tools for files and commands, but working in a VM. */
 
+import { readFile as readLocalFile, stat } from "node:fs/promises";
 import path from "node:path";
 import {
 	type BashOperations,
@@ -24,6 +25,7 @@ import type { Vm } from "./vm.ts";
 
 const MISSING = 44; // exit status of our scripts
 const DEFAULT_GREP_LIMIT = 100;
+const MAX_FULL_OUTPUT_BYTES = 100_000_000;
 const IMAGE_TYPES: Record<string, string> = {
 	".png": "image/png",
 	".jpg": "image/jpeg",
@@ -126,6 +128,32 @@ export function bashOperations(vm: Vm): BashOperations {
 	};
 }
 
+/**
+ * Pi's bash. It saves long output in a file on this computer and tells the model to look there, so the VM gets a copy at
+ * the same path. The path has to be from Pi's details: the text is from the VM, and could name any file of the user.
+ */
+function bashIn(vm: Vm, cwd: string) {
+	const bash = createBashTool(cwd, { operations: bashOperations(vm) });
+	const execute: typeof bash.execute = async (id, params, signal, onUpdate, ...rest) => {
+		let file: string | undefined;
+		try {
+			return await bash.execute(id, params, signal, (update) => {
+				file = update.details?.fullOutputPath ?? file;
+				onUpdate?.(update);
+			}, ...rest);
+		} finally {
+			// Also after a timeout. Without the copy, the model still has the end of the output
+			if (file) await copyOutput(vm, file).catch(() => {});
+		}
+	};
+	return { ...bash, execute };
+}
+
+async function copyOutput(vm: Vm, file: string): Promise<void> {
+	if ((await stat(file)).size > MAX_FULL_OUTPUT_BYTES) return;
+	await vm.script('mkdir -p -- "$(dirname -- "$1")"; cat >"$1"', [file], await readLocalFile(file));
+}
+
 function grepCommand(params: GrepToolInput, isDirectory: boolean): string[] {
 	const command = ["git", "grep", "--no-index", "-nIz", "--column", "--no-color", params.literal ? "-F" : "-P"];
 	if (isDirectory) command.push("--exclude-standard");
@@ -191,7 +219,7 @@ export function toolsIn(vm: Vm, cwd: string): Record<string, { execute: (...args
 		edit: createEditTool(cwd, {
 			operations: { ...read, ...write, access: (file) => checkAccess(vm, file, '[ -r "$1" ] && [ -w "$1" ]') },
 		}),
-		bash: createBashTool(cwd, { operations: bashOperations(vm) }),
+		bash: bashIn(vm, cwd),
 		ls: createLsTool(cwd, { operations: lsOperations(vm) }),
 		find: createFindTool(cwd, { operations: findOperations(vm) }),
 		grep: { execute: (_id: string, params: GrepToolInput) => grep(vm, cwd, params) },
